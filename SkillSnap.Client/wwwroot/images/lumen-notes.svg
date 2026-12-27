@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Lumen Notes preview">
+  <rect width="640" height="320" fill="#f4efe6"/>
+  <rect x="70" y="36" width="500" height="248" rx="18" fill="#fffdf8" stroke="#e0d3bf"/>
+  <rect x="110" y="78" width="240" height="18" rx="6" fill="#8a5a2b"/>
+  <rect x="110" y="118" width="420" height="12" rx="6" fill="#e6d7c3"/>
+  <rect x="110" y="146" width="390" height="12" rx="6" fill="#e6d7c3"/>
+  <rect x="110" y="174" width="350" height="12" rx="6" fill="#e6d7c3"/>
+  <rect x="110" y="214" width="120" height="32" rx="8" fill="#1b6ec2"/>
+</svg>

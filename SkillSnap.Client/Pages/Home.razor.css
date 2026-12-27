@@ -1,0 +1,28 @@
+.home-page {
+    max-width: 40rem;
+}
+
+.home-page h1 {
+    margin: 0.2rem 0 0.75rem;
+    color: #102a43;
+}
+
+.home-page p {
+    color: #486581;
+    line-height: 1.6;
+}
+
+.eyebrow {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1b6ec2;
+}
+
+.btn-primary {
+    display: inline-block;
+    margin-top: 0.5rem;
+    text-decoration: none;
+}

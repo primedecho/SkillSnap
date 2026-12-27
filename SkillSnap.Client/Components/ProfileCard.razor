@@ -1,0 +1,22 @@
+@* Reusable profile summary. Parent pages supply the displayed values through parameters. *@
+
+<article class="profile-card">
+    <img class="profile-image"
+         src="@ProfileImageUrl"
+         alt="@($"Profile photo of {Name}")" />
+    <div class="profile-copy">
+        <h2>@Name</h2>
+        <p>@Bio</p>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Bio { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string ProfileImageUrl { get; set; } = string.Empty;
+}

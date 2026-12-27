@@ -1,5 +1,7 @@
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: #f4f7fb;
+    color: #102a43;
 }
 
 h1:focus {

@@ -1,0 +1,30 @@
+@* Renders project cards from the Projects parameter. *@
+
+<section class="project-list" aria-labelledby="project-list-heading">
+    <h2 id="project-list-heading">Projects</h2>
+
+    @if (Projects.Count == 0)
+    {
+        <p class="empty-state">No projects to display yet.</p>
+    }
+    else
+    {
+        <div class="project-grid">
+            @foreach (PortfolioProject project in Projects)
+            {
+                <article class="project-card">
+                    <img src="@project.ImageUrl" alt="@($"{project.Title} preview")" />
+                    <div class="project-copy">
+                        <h3>@project.Title</h3>
+                        <p>@project.Description</p>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<PortfolioProject> Projects { get; set; } = [];
+}

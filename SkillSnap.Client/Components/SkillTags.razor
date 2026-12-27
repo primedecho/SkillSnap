@@ -1,0 +1,36 @@
+@* Renders skill tags from the Skills parameter. *@
+
+<section class="skill-tags" aria-labelledby="skill-tags-heading">
+    <h2 id="skill-tags-heading">Skills</h2>
+
+    @if (Skills.Count == 0)
+    {
+        <p class="empty-state">No skills to display yet.</p>
+    }
+    else
+    {
+        <ul class="tag-list">
+            @foreach (PortfolioSkill skill in Skills)
+            {
+                <li class="skill-tag @GetLevelClass(skill.Level)">
+                    <span class="skill-name">@skill.Name</span>
+                    <span class="skill-level">@skill.Level</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<PortfolioSkill> Skills { get; set; } = [];
+
+    private static string GetLevelClass(string level) => level.ToLowerInvariant() switch
+    {
+        "beginner" => "level-beginner",
+        "intermediate" => "level-intermediate",
+        "advanced" => "level-advanced",
+        "expert" => "level-expert",
+        _ => "level-default"
+    };
+}

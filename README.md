@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. Activity 1 adds portfolio data models, SQLite persistence through Entity Framework Core, the `InitialCreate` migration, and a development-only seed endpoint.
+SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor layout components and a sample portfolio page that still uses local fictional data.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API and Blazor client run independently. Controllers are enabled, OpenAPI is generated, and Swagger UI is available in Development. On startup the API applies the `InitialCreate` migration to a local SQLite database. `POST /api/seed` inserts fictional sample profiles, projects, and skills in Development only. Portfolio CRUD endpoints, authentication, and client-to-API integration are not added yet.
+The solution builds. The API and Blazor client run independently. Controllers are enabled, OpenAPI is generated, and Swagger UI is available in Development. On startup the API applies the `InitialCreate` migration to a local SQLite database. `POST /api/seed` inserts fictional sample profiles, projects, and skills in Development only. The Blazor client now shows a sample portfolio with `ProfileCard`, `ProjectList`, and `SkillTags`. The frontend is not connected to the API yet. Portfolio CRUD endpoints and authentication are not added yet.
 
 ## Technologies
 
@@ -32,14 +32,18 @@ SkillSnap/
 │   ├── Program.cs
 │   └── appsettings*.json
 ├── SkillSnap.Client/              Standalone Blazor WebAssembly app
-│   ├── Layout/
-│   ├── Pages/
+│   ├── Components/                ProfileCard, ProjectList, SkillTags
+│   ├── Data/                      Temporary sample portfolio data
+│   ├── Layout/                    Responsive shell and navigation
+│   ├── Models/                    Client display models
+│   ├── Pages/                     Home and Portfolio
 │   ├── Properties/
 │   ├── wwwroot/
 │   └── Program.cs
 ├── SkillSnap.Tests/               NUnit test project
 ├── docs/
-│   └── 01-Database-and-Models.md  Activity 1 models, schema, and seeding
+│   ├── 01-Database-and-Models.md  Activity 1 models, schema, and seeding
+│   └── 02-Blazor-Components.md    Activity 2 components, parameters, and rendering
 ├── benchmarks/                    Performance measurements
 ├── submission/                    Course submission artifacts
 ├── global.json
@@ -91,11 +95,12 @@ In a second terminal:
 dotnet run --project SkillSnap.Client --launch-profile http
 ```
 
-Local client URL:
+Local client URLs:
 
-- Client: [http://localhost:5211](http://localhost:5211)
+- Home: [http://localhost:5211](http://localhost:5211)
+- Sample portfolio: [http://localhost:5211/portfolio](http://localhost:5211/portfolio)
 
-The API and client use separate processes and ports so each application can be started independently.
+The API and client use separate processes and ports so each application can be started independently. The portfolio page currently uses local sample data.
 
 ## Tests
 
@@ -106,6 +111,7 @@ dotnet test SkillSnap.sln
 ## Documentation
 
 - [Activity 1: Data Models and Database Foundation](docs/01-Database-and-Models.md)
+- [Activity 2: Blazor Layout and Reusable Components](docs/02-Blazor-Components.md)
 
 ## Version control
 
