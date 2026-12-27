@@ -35,6 +35,34 @@ public class SkillsController : ControllerBase
         return Ok(skills.Select(PortfolioMapper.ToResponse).ToList());
     }
 
+    [HttpGet("{id:int}")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(SkillResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SkillResponse>> GetSkill(int id, CancellationToken cancellationToken)
+    {
+        if (id <= 0)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid skill id",
+                Detail = "Skill id must be greater than 0.",
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+
+        Skill? skill = await _context.Skills
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        if (skill is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(PortfolioMapper.ToResponse(skill));
+    }
+
     [HttpPost]
     [Authorize]
     [ProducesResponseType(typeof(SkillResponse), StatusCodes.Status201Created)]

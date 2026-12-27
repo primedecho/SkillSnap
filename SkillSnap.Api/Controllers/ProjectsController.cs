@@ -34,6 +34,34 @@ public class ProjectsController : ControllerBase
         return Ok(projects.Select(PortfolioMapper.ToResponse).ToList());
     }
 
+    [HttpGet("{id:int}")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ProjectResponse>> GetProject(int id, CancellationToken cancellationToken)
+    {
+        if (id <= 0)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid project id",
+                Detail = "Project id must be greater than 0.",
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+
+        Project? project = await _context.Projects
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(PortfolioMapper.ToResponse(project));
+    }
+
     [HttpPost]
     [Authorize]
     [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status201Created)]

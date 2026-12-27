@@ -47,6 +47,35 @@ public sealed class SkillSnapApiClient
             cancellationToken);
     }
 
+    public async Task<ApiResult<bool>> DeleteAsync(string path, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using HttpResponseMessage response = await CreateClient().DeleteAsync(path, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                if (response.StatusCode == HttpStatusCode.Unauthorized && !IsCredentialEndpoint(path))
+                {
+                    await _sessionService.ClearAsync();
+                }
+
+                return ApiResult<bool>.Fail(
+                    await ReadErrorAsync(response, cancellationToken),
+                    (int)response.StatusCode);
+            }
+
+            return ApiResult<bool>.Ok(true);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return ApiResult<bool>.Fail("The SkillSnap API request timed out. Try again.");
+        }
+        catch (HttpRequestException)
+        {
+            return ApiResult<bool>.Fail("The SkillSnap API is unavailable. Start SkillSnap.Api and refresh the page.");
+        }
+    }
+
     private HttpClient CreateClient() => _httpClientFactory.CreateClient("SkillSnapApi");
 
     private async Task<ApiResult<T>> SendAsync<T>(

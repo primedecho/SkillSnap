@@ -23,6 +23,17 @@
                 <li class="skill-tag @GetLevelClass(skill.Level)">
                     <span class="skill-name">@skill.Name</span>
                     <span class="skill-level">@skill.Level</span>
+                    @if (AllowEditing)
+                    {
+                        <AuthorizeView>
+                            <Authorized Context="authState">
+                                <span class="skill-actions">
+                                    <button class="btn btn-link" type="button" @onclick="() => BeginEditAsync(skill.Id)">Edit</button>
+                                    <button class="btn btn-link" type="button" @onclick="() => RequestDelete(skill)">Delete</button>
+                                </span>
+                            </Authorized>
+                        </AuthorizeView>
+                    }
                 </li>
             }
         </ul>
@@ -32,6 +43,54 @@
     {
         <AuthorizeView>
             <Authorized Context="authState">
+                @if (skillToDelete is not null)
+                {
+                    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-skill-heading">
+                        <h3 id="delete-skill-heading">Delete skill</h3>
+                        <p>Delete <strong>@skillToDelete.Name</strong>? This cannot be undone.</p>
+                        <div class="skill-actions">
+                            <button class="btn btn-secondary" type="button" @onclick="CancelDelete" disabled="@isSaving">Cancel</button>
+                            <button class="btn btn-danger" type="button" @onclick="ConfirmDeleteAsync" disabled="@isSaving">
+                                @(isSaving ? "Deleting..." : "Delete skill")
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                @if (editingSkillId is int)
+                {
+                    <EditForm Model="editSkill" OnValidSubmit="SaveSkillAsync" class="add-form">
+                        <h3>Edit skill</h3>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <label>
+                            Name
+                            <InputText @bind-Value="editSkill.Name" />
+                        </label>
+                        <ValidationMessage For="@(() => editSkill.Name)" />
+
+                        <label>
+                            Level
+                            <InputSelect @bind-Value="editSkill.Level">
+                                <option value="">Select a level</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                                <option value="Expert">Expert</option>
+                            </InputSelect>
+                        </label>
+                        <ValidationMessage For="@(() => editSkill.Level)" />
+
+                        <div class="skill-actions">
+                            <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                                @(isSaving ? "Saving..." : "Save skill")
+                            </button>
+                            <button class="btn btn-secondary" type="button" @onclick="CancelEdit" disabled="@isSaving">Cancel</button>
+                        </div>
+                    </EditForm>
+                }
+
                 <EditForm Model="newSkill" OnValidSubmit="AddSkillAsync" class="add-form">
                     <h3>Add a skill</h3>
                     <DataAnnotationsValidator />
@@ -55,19 +114,19 @@
                     </label>
                     <ValidationMessage For="@(() => newSkill.Level)" />
 
-                    @if (!string.IsNullOrWhiteSpace(formError))
-                    {
-                        <p class="status-message error" role="alert">@formError</p>
-                    }
-                    else if (!string.IsNullOrWhiteSpace(formSuccess))
-                    {
-                        <p class="status-message success" role="status">@formSuccess</p>
-                    }
-
                     <button class="btn btn-primary" type="submit" disabled="@isSaving">
                         @(isSaving ? "Saving..." : "Add skill")
                     </button>
                 </EditForm>
+
+                @if (!string.IsNullOrWhiteSpace(formError))
+                {
+                    <p class="status-message error" role="alert">@formError</p>
+                }
+                else if (!string.IsNullOrWhiteSpace(formSuccess))
+                {
+                    <p class="status-message success" role="status">@formSuccess</p>
+                }
             </Authorized>
         </AuthorizeView>
     }
@@ -82,6 +141,9 @@
 
     private readonly List<PortfolioSkill> skills = [];
     private CreateSkillRequest newSkill = new();
+    private UpdateSkillRequest editSkill = new();
+    private PortfolioSkill? skillToDelete;
+    private int? editingSkillId;
     private bool isLoading = true;
     private bool isSaving;
     private string? loadError;
@@ -94,9 +156,13 @@
         await LoadSkillsAsync();
     }
 
-    private async Task LoadSkillsAsync()
+    private async Task LoadSkillsAsync(bool showLoading = true)
     {
-        isLoading = true;
+        if (showLoading)
+        {
+            isLoading = true;
+        }
+
         loadError = null;
 
         ApiResult<List<PortfolioSkill>> result = await SkillService.GetSkillsAsync();
@@ -131,7 +197,97 @@
 
         formSuccess = "Skill added.";
         newSkill = new CreateSkillRequest { PortfolioUserId = ProfileId };
-        await LoadSkillsAsync();
+        await LoadSkillsAsync(showLoading: false);
+        isSaving = false;
+    }
+
+    private async Task BeginEditAsync(int skillId)
+    {
+        formError = null;
+        formSuccess = null;
+        skillToDelete = null;
+
+        ApiResult<PortfolioSkill> result = await SkillService.GetSkillAsync(skillId);
+        if (!result.IsSuccess || result.Value is null)
+        {
+            formError = result.ErrorMessage ?? "The skill could not be loaded for editing.";
+            return;
+        }
+
+        editingSkillId = skillId;
+        editSkill = new UpdateSkillRequest
+        {
+            Name = result.Value.Name,
+            Level = result.Value.Level
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingSkillId = null;
+        editSkill = new UpdateSkillRequest();
+    }
+
+    private async Task SaveSkillAsync()
+    {
+        if (editingSkillId is not int skillId)
+        {
+            return;
+        }
+
+        isSaving = true;
+        formError = null;
+        formSuccess = null;
+
+        ApiResult<PortfolioSkill> result = await SkillService.UpdateSkillAsync(skillId, editSkill);
+        if (!result.IsSuccess)
+        {
+            formError = result.ErrorMessage ?? "The skill could not be updated.";
+            isSaving = false;
+            return;
+        }
+
+        formSuccess = "Skill updated.";
+        CancelEdit();
+        await LoadSkillsAsync(showLoading: false);
+        isSaving = false;
+    }
+
+    private void RequestDelete(PortfolioSkill skill)
+    {
+        formError = null;
+        formSuccess = null;
+        CancelEdit();
+        skillToDelete = skill;
+    }
+
+    private void CancelDelete()
+    {
+        skillToDelete = null;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (skillToDelete is null)
+        {
+            return;
+        }
+
+        isSaving = true;
+        formError = null;
+        formSuccess = null;
+
+        ApiResult<bool> result = await SkillService.DeleteSkillAsync(skillToDelete.Id);
+        if (!result.IsSuccess)
+        {
+            formError = result.ErrorMessage ?? "The skill could not be deleted.";
+            isSaving = false;
+            return;
+        }
+
+        formSuccess = "Skill deleted.";
+        skillToDelete = null;
+        await LoadSkillsAsync(showLoading: false);
         isSaving = false;
     }
 

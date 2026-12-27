@@ -53,6 +53,37 @@
     opacity: 0.9;
 }
 
+.skill-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+.skill-actions .btn-link {
+    padding: 0;
+    font-size: 0.8rem;
+}
+
+.confirm-dialog {
+    margin: 0 0 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #f0b4b4;
+    border-radius: 16px;
+    background: #fff7f7;
+    max-width: 28rem;
+}
+
+.confirm-dialog h3 {
+    margin: 0 0 0.5rem;
+    color: #9b1c1c;
+}
+
+.confirm-dialog p {
+    margin: 0 0 0.75rem;
+    color: #486581;
+}
+
 .level-beginner {
     background: #fff4e5;
     color: #8a4b08;

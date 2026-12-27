@@ -38,6 +38,12 @@ else
         await LoadProfileAsync();
     }
 
+    public async Task RefreshAsync()
+    {
+        await LoadProfileAsync();
+        StateHasChanged();
+    }
+
     private async Task LoadProfileAsync()
     {
         isLoading = true;

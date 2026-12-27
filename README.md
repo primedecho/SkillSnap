@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration. Activity 3 adds Identity, JWT authentication, portfolio authorization, and Blazor login.
+SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration. Activity 3 adds Identity, JWT authentication, portfolio authorization, and Blazor login. Activity 4 completes secured project, skill, and profile management.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API exposes profiles, projects, and skills. Public reads stay anonymous. Creating or changing portfolio content requires a JWT. The Blazor client can register, log in, restore a short-lived session from local storage, and manage the signed-in user's portfolio. The API still authorizes every write. CORS allows the Blazor client development origins.
+The solution builds. The API exposes profiles, projects, and skills, including GET, PUT, and DELETE by id. Public reads stay anonymous. Creating or changing portfolio content requires a JWT, and ownership comes from the authenticated account. The Blazor client can register, log in, restore a short-lived session, and add, edit, or delete the signed-in user's projects and skills. The API still authorizes every write. CORS allows the Blazor client development origins.
 
 ## Technologies
 
@@ -53,7 +53,8 @@ SkillSnap/
 │   ├── 03-API-Endpoints.md
 │   ├── 04-Full-Stack-Integration.md
 │   ├── 05-Authentication-and-Authorization.md
-│   └── 06-Blazor-Authentication.md
+│   ├── 06-Blazor-Authentication.md
+│   └── 07-CRUD-Functionality.md
 ├── benchmarks/                    Performance measurements
 ├── submission/                    Course submission artifacts
 ├── global.json
@@ -109,7 +110,9 @@ Local API URLs:
 - Register: `POST` [https://localhost:7210/api/auth/register](https://localhost:7210/api/auth/register)
 - Login: `POST` [https://localhost:7210/api/auth/login](https://localhost:7210/api/auth/login)
 - Projects: [https://localhost:7210/api/projects](https://localhost:7210/api/projects)
+- Project by id: [https://localhost:7210/api/projects/1](https://localhost:7210/api/projects/1)
 - Skills: [https://localhost:7210/api/skills](https://localhost:7210/api/skills)
+- Skill by id: [https://localhost:7210/api/skills/1](https://localhost:7210/api/skills/1)
 - Profile: [https://localhost:7210/api/profiles/1](https://localhost:7210/api/profiles/1)
 
 OpenAPI and Swagger UI are enabled in the Development environment. `POST /api/seed` is Development-only and requires an administrator token. Locally issued JWTs are for education, not a production identity provider.
@@ -146,6 +149,7 @@ dotnet test SkillSnap.sln
 - [Activity 2: Full-Stack Integration](docs/04-Full-Stack-Integration.md)
 - [Activity 3: Authentication and Authorization](docs/05-Authentication-and-Authorization.md)
 - [Activity 3: Blazor Authentication](docs/06-Blazor-Authentication.md)
+- [Activity 4: Portfolio CRUD Functionality](docs/07-CRUD-Functionality.md)
 
 ## Version control
 

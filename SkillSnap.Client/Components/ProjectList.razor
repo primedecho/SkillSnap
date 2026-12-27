@@ -25,6 +25,21 @@
                     <div class="project-copy">
                         <h3>@project.Title</h3>
                         <p>@project.Description</p>
+                        @if (AllowEditing)
+                        {
+                            <AuthorizeView>
+                                <Authorized Context="authState">
+                                    <div class="project-actions">
+                                        <button class="btn btn-secondary" type="button" @onclick="() => BeginEditAsync(project.Id)">
+                                            Edit
+                                        </button>
+                                        <button class="btn btn-danger" type="button" @onclick="() => RequestDelete(project)">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </Authorized>
+                            </AuthorizeView>
+                        }
                     </div>
                 </article>
             }
@@ -35,6 +50,54 @@
     {
         <AuthorizeView>
             <Authorized Context="authState">
+                @if (projectToDelete is not null)
+                {
+                    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-project-heading">
+                        <h3 id="delete-project-heading">Delete project</h3>
+                        <p>Delete <strong>@projectToDelete.Title</strong>? This cannot be undone.</p>
+                        <div class="project-actions">
+                            <button class="btn btn-secondary" type="button" @onclick="CancelDelete" disabled="@isSaving">Cancel</button>
+                            <button class="btn btn-danger" type="button" @onclick="ConfirmDeleteAsync" disabled="@isSaving">
+                                @(isSaving ? "Deleting..." : "Delete project")
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                @if (editingProjectId is int)
+                {
+                    <EditForm Model="editProject" OnValidSubmit="SaveProjectAsync" class="add-form">
+                        <h3>Edit project</h3>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <label>
+                            Title
+                            <InputText @bind-Value="editProject.Title" />
+                        </label>
+                        <ValidationMessage For="@(() => editProject.Title)" />
+
+                        <label>
+                            Description
+                            <InputTextArea @bind-Value="editProject.Description" />
+                        </label>
+                        <ValidationMessage For="@(() => editProject.Description)" />
+
+                        <label>
+                            Image URL
+                            <InputText @bind-Value="editProject.ImageUrl" />
+                        </label>
+                        <ValidationMessage For="@(() => editProject.ImageUrl)" />
+
+                        <div class="project-actions">
+                            <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                                @(isSaving ? "Saving..." : "Save project")
+                            </button>
+                            <button class="btn btn-secondary" type="button" @onclick="CancelEdit" disabled="@isSaving">Cancel</button>
+                        </div>
+                    </EditForm>
+                }
+
                 <EditForm Model="newProject" OnValidSubmit="AddProjectAsync" class="add-form">
                     <h3>Add a project</h3>
                     <DataAnnotationsValidator />
@@ -58,19 +121,19 @@
                     </label>
                     <ValidationMessage For="@(() => newProject.ImageUrl)" />
 
-                    @if (!string.IsNullOrWhiteSpace(formError))
-                    {
-                        <p class="status-message error" role="alert">@formError</p>
-                    }
-                    else if (!string.IsNullOrWhiteSpace(formSuccess))
-                    {
-                        <p class="status-message success" role="status">@formSuccess</p>
-                    }
-
                     <button class="btn btn-primary" type="submit" disabled="@isSaving">
                         @(isSaving ? "Saving..." : "Add project")
                     </button>
                 </EditForm>
+
+                @if (!string.IsNullOrWhiteSpace(formError))
+                {
+                    <p class="status-message error" role="alert">@formError</p>
+                }
+                else if (!string.IsNullOrWhiteSpace(formSuccess))
+                {
+                    <p class="status-message success" role="status">@formSuccess</p>
+                }
             </Authorized>
         </AuthorizeView>
     }
@@ -85,6 +148,9 @@
 
     private readonly List<PortfolioProject> projects = [];
     private CreateProjectRequest newProject = new();
+    private UpdateProjectRequest editProject = new();
+    private PortfolioProject? projectToDelete;
+    private int? editingProjectId;
     private bool isLoading = true;
     private bool isSaving;
     private string? loadError;
@@ -97,9 +163,13 @@
         await LoadProjectsAsync();
     }
 
-    private async Task LoadProjectsAsync()
+    private async Task LoadProjectsAsync(bool showLoading = true)
     {
-        isLoading = true;
+        if (showLoading)
+        {
+            isLoading = true;
+        }
+
         loadError = null;
 
         ApiResult<List<PortfolioProject>> result = await ProjectService.GetProjectsAsync();
@@ -134,7 +204,98 @@
 
         formSuccess = "Project added.";
         newProject = new CreateProjectRequest { PortfolioUserId = ProfileId };
-        await LoadProjectsAsync();
+        await LoadProjectsAsync(showLoading: false);
+        isSaving = false;
+    }
+
+    private async Task BeginEditAsync(int projectId)
+    {
+        formError = null;
+        formSuccess = null;
+        projectToDelete = null;
+
+        ApiResult<PortfolioProject> result = await ProjectService.GetProjectAsync(projectId);
+        if (!result.IsSuccess || result.Value is null)
+        {
+            formError = result.ErrorMessage ?? "The project could not be loaded for editing.";
+            return;
+        }
+
+        editingProjectId = projectId;
+        editProject = new UpdateProjectRequest
+        {
+            Title = result.Value.Title,
+            Description = result.Value.Description,
+            ImageUrl = result.Value.ImageUrl
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingProjectId = null;
+        editProject = new UpdateProjectRequest();
+    }
+
+    private async Task SaveProjectAsync()
+    {
+        if (editingProjectId is not int projectId)
+        {
+            return;
+        }
+
+        isSaving = true;
+        formError = null;
+        formSuccess = null;
+
+        ApiResult<PortfolioProject> result = await ProjectService.UpdateProjectAsync(projectId, editProject);
+        if (!result.IsSuccess)
+        {
+            formError = result.ErrorMessage ?? "The project could not be updated.";
+            isSaving = false;
+            return;
+        }
+
+        formSuccess = "Project updated.";
+        CancelEdit();
+        await LoadProjectsAsync(showLoading: false);
+        isSaving = false;
+    }
+
+    private void RequestDelete(PortfolioProject project)
+    {
+        formError = null;
+        formSuccess = null;
+        CancelEdit();
+        projectToDelete = project;
+    }
+
+    private void CancelDelete()
+    {
+        projectToDelete = null;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (projectToDelete is null)
+        {
+            return;
+        }
+
+        isSaving = true;
+        formError = null;
+        formSuccess = null;
+
+        ApiResult<bool> result = await ProjectService.DeleteProjectAsync(projectToDelete.Id);
+        if (!result.IsSuccess)
+        {
+            formError = result.ErrorMessage ?? "The project could not be deleted.";
+            isSaving = false;
+            return;
+        }
+
+        formSuccess = "Project deleted.";
+        projectToDelete = null;
+        await LoadProjectsAsync(showLoading: false);
         isSaving = false;
     }
 }

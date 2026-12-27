@@ -65,6 +65,31 @@
     line-height: 1.55;
 }
 
+.project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+}
+
+.confirm-dialog {
+    margin: 1rem 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid #f0b4b4;
+    border-radius: 16px;
+    background: #fff7f7;
+}
+
+.confirm-dialog h3 {
+    margin: 0 0 0.5rem;
+    color: #9b1c1c;
+}
+
+.confirm-dialog p {
+    margin: 0;
+    color: #486581;
+}
+
 .add-form {
     display: flex;
     flex-direction: column;

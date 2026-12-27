@@ -10,7 +10,7 @@
     <header class="portfolio-header">
         <p class="eyebrow">Portfolio management</p>
         <h1>Manage portfolio</h1>
-        <p>Update your profile, skills, and projects. Hidden buttons are not a security control; the API authorizes every change.</p>
+        <p>Add, edit, and delete your projects and skills, and update your biography and image. Hidden buttons are not a security control; the API authorizes every change.</p>
     </header>
 
     @if (isLoading)
@@ -23,7 +23,7 @@
     }
     else if (profile is not null && profileId is int id)
     {
-        <ProfileCard ProfileId="@id" />
+        <ProfileCard @ref="profileCard" ProfileId="@id" />
 
         <EditForm Model="profileForm" OnValidSubmit="SaveProfileAsync" class="add-form">
             <h2>Edit profile</h2>
@@ -68,6 +68,7 @@
 </section>
 
 @code {
+    private ProfileCard? profileCard;
     private int? profileId;
     private PortfolioProfile? profile;
     private UpdateProfileRequest profileForm = new();
@@ -91,14 +92,18 @@
         await LoadProfileAsync();
     }
 
-    private async Task LoadProfileAsync()
+    private async Task LoadProfileAsync(bool showLoading = true)
     {
         if (profileId is not int id)
         {
             return;
         }
 
-        isLoading = true;
+        if (showLoading)
+        {
+            isLoading = true;
+        }
+
         loadError = null;
 
         ApiResult<PortfolioProfile> result = await ProfileService.GetProfileAsync(id);
@@ -155,7 +160,12 @@
         }
 
         formSuccess = "Profile updated.";
-        await LoadProfileAsync();
+        await LoadProfileAsync(showLoading: false);
+        if (profileCard is not null)
+        {
+            await profileCard.RefreshAsync();
+        }
+
         isSaving = false;
     }
 }
