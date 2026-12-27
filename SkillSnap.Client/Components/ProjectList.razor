@@ -1,16 +1,24 @@
-@* Renders project cards from the Projects parameter. *@
+@inject ProjectService ProjectService
 
 <section class="project-list" aria-labelledby="project-list-heading">
     <h2 id="project-list-heading">Projects</h2>
 
-    @if (Projects.Count == 0)
+    @if (isLoading)
     {
-        <p class="empty-state">No projects to display yet.</p>
+        <p class="status-message">Loading projects...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(loadError))
+    {
+        <p class="status-message error" role="alert">@loadError</p>
+    }
+    else if (projects.Count == 0)
+    {
+        <p class="status-message">No projects to display yet.</p>
     }
     else
     {
         <div class="project-grid">
-            @foreach (PortfolioProject project in Projects)
+            @foreach (PortfolioProject project in projects)
             {
                 <article class="project-card">
                     <img src="@project.ImageUrl" alt="@($"{project.Title} preview")" />
@@ -22,9 +30,101 @@
             }
         </div>
     }
+
+    <EditForm Model="newProject" OnValidSubmit="AddProjectAsync" class="add-form">
+        <h3>Add a project</h3>
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <label>
+            Title
+            <InputText @bind-Value="newProject.Title" />
+        </label>
+        <ValidationMessage For="@(() => newProject.Title)" />
+
+        <label>
+            Description
+            <InputTextArea @bind-Value="newProject.Description" />
+        </label>
+        <ValidationMessage For="@(() => newProject.Description)" />
+
+        <label>
+            Image URL
+            <InputText @bind-Value="newProject.ImageUrl" />
+        </label>
+        <ValidationMessage For="@(() => newProject.ImageUrl)" />
+
+        @if (!string.IsNullOrWhiteSpace(formError))
+        {
+            <p class="status-message error" role="alert">@formError</p>
+        }
+        else if (!string.IsNullOrWhiteSpace(formSuccess))
+        {
+            <p class="status-message success" role="status">@formSuccess</p>
+        }
+
+        <button class="btn btn-primary" type="submit" disabled="@isSaving">
+            @(isSaving ? "Saving..." : "Add project")
+        </button>
+    </EditForm>
 </section>
 
 @code {
     [Parameter]
-    public IReadOnlyList<PortfolioProject> Projects { get; set; } = [];
+    public int ProfileId { get; set; } = 1;
+
+    private readonly List<PortfolioProject> projects = [];
+    private CreateProjectRequest newProject = new();
+    private bool isLoading = true;
+    private bool isSaving;
+    private string? loadError;
+    private string? formError;
+    private string? formSuccess;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        newProject.PortfolioUserId = ProfileId;
+        await LoadProjectsAsync();
+    }
+
+    private async Task LoadProjectsAsync()
+    {
+        isLoading = true;
+        loadError = null;
+
+        ApiResult<List<PortfolioProject>> result = await ProjectService.GetProjectsAsync();
+        projects.Clear();
+
+        if (!result.IsSuccess || result.Value is null)
+        {
+            loadError = result.ErrorMessage ?? "Projects could not be loaded.";
+        }
+        else
+        {
+            projects.AddRange(result.Value.Where(project => project.PortfolioUserId == ProfileId));
+        }
+
+        isLoading = false;
+    }
+
+    private async Task AddProjectAsync()
+    {
+        isSaving = true;
+        formError = null;
+        formSuccess = null;
+        newProject.PortfolioUserId = ProfileId;
+
+        ApiResult<PortfolioProject> result = await ProjectService.AddProjectAsync(newProject);
+        if (!result.IsSuccess)
+        {
+            formError = result.ErrorMessage ?? "The project could not be saved.";
+            isSaving = false;
+            return;
+        }
+
+        formSuccess = "Project added.";
+        newProject = new CreateProjectRequest { PortfolioUserId = ProfileId };
+        await LoadProjectsAsync();
+        isSaving = false;
+    }
 }

@@ -1,22 +1,59 @@
-@* Reusable profile summary. Parent pages supply the displayed values through parameters. *@
+@inject ProfileService ProfileService
 
-<article class="profile-card">
-    <img class="profile-image"
-         src="@ProfileImageUrl"
-         alt="@($"Profile photo of {Name}")" />
-    <div class="profile-copy">
-        <h2>@Name</h2>
-        <p>@Bio</p>
-    </div>
-</article>
+@if (isLoading)
+{
+    <p class="status-message">Loading profile...</p>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <p class="status-message error" role="alert">@errorMessage</p>
+}
+else if (profile is null)
+{
+    <p class="status-message">No profile is available.</p>
+}
+else
+{
+    <article class="profile-card">
+        <img class="profile-image"
+             src="@profile.ProfileImageUrl"
+             alt="@($"Profile photo of {profile.Name}")" />
+        <div class="profile-copy">
+            <h2>@profile.Name</h2>
+            <p>@profile.Bio</p>
+        </div>
+    </article>
+}
 
 @code {
-    [Parameter, EditorRequired]
-    public string Name { get; set; } = string.Empty;
+    [Parameter]
+    public int ProfileId { get; set; } = 1;
 
-    [Parameter, EditorRequired]
-    public string Bio { get; set; } = string.Empty;
+    private PortfolioProfile? profile;
+    private bool isLoading = true;
+    private string? errorMessage;
 
-    [Parameter, EditorRequired]
-    public string ProfileImageUrl { get; set; } = string.Empty;
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        ApiResult<PortfolioProfile> result = await ProfileService.GetProfileAsync(ProfileId);
+        if (!result.IsSuccess || result.Value is null)
+        {
+            profile = null;
+            errorMessage = result.ErrorMessage ?? "The profile could not be loaded.";
+        }
+        else
+        {
+            profile = result.Value;
+        }
+
+        isLoading = false;
+    }
 }

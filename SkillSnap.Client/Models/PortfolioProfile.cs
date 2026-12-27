@@ -1,10 +1,12 @@
 namespace SkillSnap.Client.Models;
 
 /// <summary>
-/// Display model for a portfolio profile shown by the Blazor components.
+/// Display model for a portfolio profile returned by the API.
 /// </summary>
 public sealed class PortfolioProfile
 {
+    public int Id { get; set; }
+
     public string Name { get; set; } = string.Empty;
 
     public string Bio { get; set; } = string.Empty;

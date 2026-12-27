@@ -1,24 +1,23 @@
 @page "/portfolio"
-@using SkillSnap.Client.Data
+@inject IConfiguration Configuration
 
 <PageTitle>Portfolio</PageTitle>
 
 <section class="portfolio-page">
     <header class="portfolio-header">
-        <p class="eyebrow">Sample portfolio</p>
-        <h1>Maya Chen</h1>
-        <p>This page uses temporary fictional data. The client is not connected to the API yet.</p>
+        <p class="eyebrow">Live portfolio</p>
+        <h1>Portfolio</h1>
+        <p>Profile, skills, and projects are loaded from SkillSnap.Api.</p>
     </header>
 
-    <ProfileCard Name="@Profile.Name"
-                 Bio="@Profile.Bio"
-                 ProfileImageUrl="@Profile.ProfileImageUrl" />
-
-    <SkillTags Skills="@Profile.Skills" />
-
-    <ProjectList Projects="@Profile.Projects" />
+    <ProfileCard ProfileId="@ProfileId" />
+    <SkillTags ProfileId="@ProfileId" />
+    <ProjectList ProfileId="@ProfileId" />
 </section>
 
 @code {
-    private PortfolioProfile Profile { get; } = SamplePortfolioData.FeaturedProfile;
+    private int ProfileId =>
+        int.TryParse(Configuration["FeaturedProfileId"], out int profileId) && profileId > 0
+            ? profileId
+            : 1;
 }

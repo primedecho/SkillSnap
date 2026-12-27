@@ -1,12 +1,29 @@
-.project-list h2 {
+.project-list h2,
+.add-form h3 {
     margin: 0 0 1rem;
-    font-size: 1.35rem;
     color: #102a43;
 }
 
-.empty-state {
-    margin: 0;
-    color: #627d98;
+.project-list h2 {
+    font-size: 1.35rem;
+}
+
+.status-message {
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #486581;
+}
+
+.status-message.error {
+    background: #fff1f0;
+    color: #9b1c1c;
+}
+
+.status-message.success {
+    background: #e5f6ee;
+    color: #0f6b3c;
 }
 
 .project-grid {
@@ -46,6 +63,43 @@
     margin: 0;
     color: #486581;
     line-height: 1.55;
+}
+
+.add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+    padding: 1.1rem;
+    border: 1px solid #d9e2ec;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.add-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-weight: 600;
+    color: #243b53;
+}
+
+.add-form ::deep input,
+.add-form ::deep textarea {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #bcccdc;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.add-form ::deep textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+
+.add-form .btn {
+    align-self: flex-start;
+    margin-top: 0.4rem;
 }
 
 @media (min-width: 720px) {

@@ -35,6 +35,19 @@
     line-height: 1.6;
 }
 
+.status-message {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #486581;
+}
+
+.status-message.error {
+    background: #fff1f0;
+    color: #9b1c1c;
+}
+
 @media (min-width: 720px) {
     .profile-card {
         flex-direction: row;

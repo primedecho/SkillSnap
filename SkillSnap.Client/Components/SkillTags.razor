@@ -1,16 +1,24 @@
-@* Renders skill tags from the Skills parameter. *@
+@inject SkillService SkillService
 
 <section class="skill-tags" aria-labelledby="skill-tags-heading">
     <h2 id="skill-tags-heading">Skills</h2>
 
-    @if (Skills.Count == 0)
+    @if (isLoading)
     {
-        <p class="empty-state">No skills to display yet.</p>
+        <p class="status-message">Loading skills...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(loadError))
+    {
+        <p class="status-message error" role="alert">@loadError</p>
+    }
+    else if (skills.Count == 0)
+    {
+        <p class="status-message">No skills to display yet.</p>
     }
     else
     {
         <ul class="tag-list">
-            @foreach (PortfolioSkill skill in Skills)
+            @foreach (PortfolioSkill skill in skills)
             {
                 <li class="skill-tag @GetLevelClass(skill.Level)">
                     <span class="skill-name">@skill.Name</span>
@@ -19,11 +27,103 @@
             }
         </ul>
     }
+
+    <EditForm Model="newSkill" OnValidSubmit="AddSkillAsync" class="add-form">
+        <h3>Add a skill</h3>
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <label>
+            Name
+            <InputText @bind-Value="newSkill.Name" />
+        </label>
+        <ValidationMessage For="@(() => newSkill.Name)" />
+
+        <label>
+            Level
+            <InputSelect @bind-Value="newSkill.Level">
+                <option value="">Select a level</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Expert">Expert</option>
+            </InputSelect>
+        </label>
+        <ValidationMessage For="@(() => newSkill.Level)" />
+
+        @if (!string.IsNullOrWhiteSpace(formError))
+        {
+            <p class="status-message error" role="alert">@formError</p>
+        }
+        else if (!string.IsNullOrWhiteSpace(formSuccess))
+        {
+            <p class="status-message success" role="status">@formSuccess</p>
+        }
+
+        <button class="btn btn-primary" type="submit" disabled="@isSaving">
+            @(isSaving ? "Saving..." : "Add skill")
+        </button>
+    </EditForm>
 </section>
 
 @code {
     [Parameter]
-    public IReadOnlyList<PortfolioSkill> Skills { get; set; } = [];
+    public int ProfileId { get; set; } = 1;
+
+    private readonly List<PortfolioSkill> skills = [];
+    private CreateSkillRequest newSkill = new();
+    private bool isLoading = true;
+    private bool isSaving;
+    private string? loadError;
+    private string? formError;
+    private string? formSuccess;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        newSkill.PortfolioUserId = ProfileId;
+        await LoadSkillsAsync();
+    }
+
+    private async Task LoadSkillsAsync()
+    {
+        isLoading = true;
+        loadError = null;
+
+        ApiResult<List<PortfolioSkill>> result = await SkillService.GetSkillsAsync();
+        skills.Clear();
+
+        if (!result.IsSuccess || result.Value is null)
+        {
+            loadError = result.ErrorMessage ?? "Skills could not be loaded.";
+        }
+        else
+        {
+            skills.AddRange(result.Value.Where(skill => skill.PortfolioUserId == ProfileId));
+        }
+
+        isLoading = false;
+    }
+
+    private async Task AddSkillAsync()
+    {
+        isSaving = true;
+        formError = null;
+        formSuccess = null;
+        newSkill.PortfolioUserId = ProfileId;
+
+        ApiResult<PortfolioSkill> result = await SkillService.AddSkillAsync(newSkill);
+        if (!result.IsSuccess)
+        {
+            formError = result.ErrorMessage ?? "The skill could not be saved.";
+            isSaving = false;
+            return;
+        }
+
+        formSuccess = "Skill added.";
+        newSkill = new CreateSkillRequest { PortfolioUserId = ProfileId };
+        await LoadSkillsAsync();
+        isSaving = false;
+    }
 
     private static string GetLevelClass(string level) => level.ToLowerInvariant() switch
     {

@@ -69,20 +69,20 @@ public static class DatabaseSeeder
         {
             Name = "Maya Chen",
             Bio = "Full-stack engineer who builds accessible Blazor interfaces and ASP.NET Core APIs.",
-            ProfileImageUrl = "https://example.com/images/maya-chen.png",
+            ProfileImageUrl = "http://localhost:5211/images/maya-chen.svg",
             Projects =
             {
                 new Project
                 {
                     Title = "Harbor Board",
                     Description = "A kanban board for small product teams with keyboard-first workflows.",
-                    ImageUrl = "https://example.com/images/harbor-board.png"
+                    ImageUrl = "http://localhost:5211/images/harbor-board.svg"
                 },
                 new Project
                 {
                     Title = "Lumen Notes",
                     Description = "A markdown notebook that syncs drafts between desktop and mobile browsers.",
-                    ImageUrl = "https://example.com/images/lumen-notes.png"
+                    ImageUrl = "http://localhost:5211/images/lumen-notes.svg"
                 }
             },
             Skills =

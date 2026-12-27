@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor layout components and REST endpoints for profiles, projects, and skills. The client still uses local sample data.
+SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API and Blazor client run independently. Controllers expose projects, skills, and public profiles. OpenAPI and Swagger UI are available in Development. On startup the API applies the `InitialCreate` migration to a local SQLite database. `POST /api/seed` inserts fictional sample data in Development only. CORS allows the Blazor client development origins. The frontend still renders local sample data and is not connected to the API yet. Authentication is not added yet.
+The solution builds. The API exposes profiles, projects, and skills. The Blazor client loads that data through `ProfileService`, `ProjectService`, and `SkillService`. New projects and skills can be added from the portfolio page and are stored in SQLite. CORS allows the Blazor client development origins. Authentication is not added yet.
 
 ## Technologies
 
@@ -35,18 +35,20 @@ SkillSnap/
 │   └── appsettings*.json
 ├── SkillSnap.Client/              Standalone Blazor WebAssembly app
 │   ├── Components/                ProfileCard, ProjectList, SkillTags
-│   ├── Data/                      Temporary sample portfolio data
 │   ├── Layout/                    Responsive shell and navigation
-│   ├── Models/                    Client display models
+│   ├── Models/                    Client display and form models
 │   ├── Pages/                     Home and Portfolio
+│   ├── Services/                  Profile, project, and skill API clients
+│   ├── Validation/                Client form validators
 │   ├── Properties/
 │   ├── wwwroot/
 │   └── Program.cs
 ├── SkillSnap.Tests/               NUnit test project
 ├── docs/
-│   ├── 01-Database-and-Models.md  Activity 1 models, schema, and seeding
-│   ├── 02-Blazor-Components.md    Activity 2 components, parameters, and rendering
-│   └── 03-API-Endpoints.md        Activity 2 REST endpoints, DTOs, and CORS
+│   ├── 01-Database-and-Models.md
+│   ├── 02-Blazor-Components.md
+│   ├── 03-API-Endpoints.md
+│   └── 04-Full-Stack-Integration.md
 ├── benchmarks/                    Performance measurements
 ├── submission/                    Course submission artifacts
 ├── global.json
@@ -95,7 +97,7 @@ OpenAPI, Swagger UI, and the seed endpoint are enabled in the Development enviro
 
 ## Run the Client
 
-In a second terminal:
+Start the API first, then in a second terminal:
 
 ```powershell
 dotnet run --project SkillSnap.Client --launch-profile http
@@ -104,9 +106,9 @@ dotnet run --project SkillSnap.Client --launch-profile http
 Local client URLs:
 
 - Home: [http://localhost:5211](http://localhost:5211)
-- Sample portfolio: [http://localhost:5211/portfolio](http://localhost:5211/portfolio)
+- Portfolio: [http://localhost:5211/portfolio](http://localhost:5211/portfolio)
 
-The API and client use separate processes and ports so each application can be started independently. The portfolio page currently uses local sample data. CORS on the API allows `http://localhost:5211` and `https://localhost:7211`.
+The client reads the API base URL from `wwwroot/appsettings.json`. CORS on the API allows `http://localhost:5211` and `https://localhost:7211`.
 
 ## Tests
 
@@ -119,6 +121,7 @@ dotnet test SkillSnap.sln
 - [Activity 1: Data Models and Database Foundation](docs/01-Database-and-Models.md)
 - [Activity 2: Blazor Layout and Reusable Components](docs/02-Blazor-Components.md)
 - [Activity 2: REST API Endpoints and CORS](docs/03-API-Endpoints.md)
+- [Activity 2: Full-Stack Integration](docs/04-Full-Stack-Integration.md)
 
 ## Version control
 
