@@ -51,12 +51,6 @@ else
         await LoadProfileAsync();
     }
 
-    public async Task RefreshAsync()
-    {
-        await LoadProfileAsync(forceRefresh: true);
-        StateHasChanged();
-    }
-
     public void Dispose()
     {
         if (subscribed)

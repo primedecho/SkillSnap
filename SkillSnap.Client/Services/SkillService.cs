@@ -11,11 +11,6 @@ public sealed class SkillService
         _apiClient = apiClient;
     }
 
-    public Task<ApiResult<List<PortfolioSkill>>> GetSkillsAsync(CancellationToken cancellationToken = default)
-    {
-        return _apiClient.GetAsync<List<PortfolioSkill>>("api/skills", cancellationToken);
-    }
-
     public Task<ApiResult<PortfolioSkill>> GetSkillAsync(int id, CancellationToken cancellationToken = default)
     {
         return _apiClient.GetAsync<PortfolioSkill>($"api/skills/{id}", cancellationToken);

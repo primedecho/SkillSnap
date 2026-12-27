@@ -49,18 +49,14 @@
             <Authorized Context="authState">
                 @if (skillToDelete is not null)
                 {
-                    <div class="dialog-backdrop">
-                        <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-skill-heading">
-                            <h3 id="delete-skill-heading">Delete skill</h3>
-                            <p>Delete <strong>@skillToDelete.Name</strong>? This cannot be undone.</p>
-                            <div class="dialog-actions">
-                                <button class="btn btn-secondary" type="button" @onclick="CancelDelete" disabled="@isSaving">Cancel</button>
-                                <button class="btn btn-danger" type="button" @onclick="ConfirmDeleteAsync" disabled="@isSaving">
-                                    @(isSaving ? "Deleting..." : "Delete skill")
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    <ConfirmDialog HeadingId="delete-skill-heading"
+                                   Title="Delete skill"
+                                   Message="@($"Delete {skillToDelete.Name}? This cannot be undone.")"
+                                   ConfirmLabel="Delete skill"
+                                   BusyLabel="Deleting..."
+                                   Busy="@isSaving"
+                                   OnCancel="CancelDelete"
+                                   OnConfirm="ConfirmDeleteAsync" />
                 }
 
                 @if (editingSkillId is int)

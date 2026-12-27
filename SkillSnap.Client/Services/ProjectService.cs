@@ -11,11 +11,6 @@ public sealed class ProjectService
         _apiClient = apiClient;
     }
 
-    public Task<ApiResult<List<PortfolioProject>>> GetProjectsAsync(CancellationToken cancellationToken = default)
-    {
-        return _apiClient.GetAsync<List<PortfolioProject>>("api/projects", cancellationToken);
-    }
-
     public Task<ApiResult<PortfolioProject>> GetProjectAsync(int id, CancellationToken cancellationToken = default)
     {
         return _apiClient.GetAsync<PortfolioProject>($"api/projects/{id}", cancellationToken);

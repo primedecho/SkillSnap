@@ -1,0 +1,66 @@
+<div class="dialog-backdrop">
+    <div @ref="dialogElement"
+         class="confirm-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="@HeadingId"
+         tabindex="-1"
+         @onkeydown="HandleKeyDown">
+        <h3 id="@HeadingId">@Title</h3>
+        <p>@Message</p>
+        <div class="dialog-actions">
+            <button class="btn btn-secondary" type="button" @onclick="OnCancel" disabled="@Busy">Cancel</button>
+            <button class="btn btn-danger" type="button" @onclick="OnConfirm" disabled="@Busy">
+                @(Busy ? BusyLabel : ConfirmLabel)
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference dialogElement;
+    private bool focused;
+
+    [Parameter]
+    public string HeadingId { get; set; } = "confirm-dialog-heading";
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ConfirmLabel { get; set; } = "Confirm";
+
+    [Parameter]
+    public string BusyLabel { get; set; } = "Working...";
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focused)
+        {
+            return;
+        }
+
+        focused = true;
+        await dialogElement.FocusAsync();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && !Busy)
+        {
+            await OnCancel.InvokeAsync();
+        }
+    }
+}

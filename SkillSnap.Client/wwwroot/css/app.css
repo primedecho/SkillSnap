@@ -359,6 +359,11 @@ button:focus-visible {
     box-shadow: var(--ss-shadow);
 }
 
+.confirm-dialog:focus {
+    outline: 3px solid rgba(29, 111, 209, 0.45);
+    outline-offset: 2px;
+}
+
 .confirm-dialog h3 {
     margin: 0 0 0.5rem;
     color: var(--ss-danger);
