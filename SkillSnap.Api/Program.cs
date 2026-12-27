@@ -8,12 +8,30 @@ string connectionString = builder.Configuration.GetConnectionString("SkillSnap")
 
 EnsureSqliteDirectoryExists(connectionString);
 
+string[] clientOrigins = builder.Configuration
+    .GetSection("Cors:ClientOrigins")
+    .Get<string[]>() ?? [];
+
 builder.Services.AddControllers(options =>
 {
     options.Conventions.Add(new DevelopmentOnlyControllerConvention(builder.Environment));
 });
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<SkillSnapContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("SkillSnapClient", policy =>
+    {
+        if (clientOrigins.Length == 0)
+        {
+            return;
+        }
+
+        policy.WithOrigins(clientOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
@@ -33,6 +51,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("SkillSnapClient");
 app.UseAuthorization();
 app.MapControllers();
 

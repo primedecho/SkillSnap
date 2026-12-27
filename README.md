@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor layout components and a sample portfolio page that still uses local fictional data.
+SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor layout components and REST endpoints for profiles, projects, and skills. The client still uses local sample data.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API and Blazor client run independently. Controllers are enabled, OpenAPI is generated, and Swagger UI is available in Development. On startup the API applies the `InitialCreate` migration to a local SQLite database. `POST /api/seed` inserts fictional sample profiles, projects, and skills in Development only. The Blazor client now shows a sample portfolio with `ProfileCard`, `ProjectList`, and `SkillTags`. The frontend is not connected to the API yet. Portfolio CRUD endpoints and authentication are not added yet.
+The solution builds. The API and Blazor client run independently. Controllers expose projects, skills, and public profiles. OpenAPI and Swagger UI are available in Development. On startup the API applies the `InitialCreate` migration to a local SQLite database. `POST /api/seed` inserts fictional sample data in Development only. CORS allows the Blazor client development origins. The frontend still renders local sample data and is not connected to the API yet. Authentication is not added yet.
 
 ## Technologies
 
@@ -25,9 +25,11 @@ The solution builds. The API and Blazor client run independently. Controllers ar
 SkillSnap/
 ├── SkillSnap.sln
 ├── SkillSnap.Api/                 ASP.NET Core Web API
-│   ├── Controllers/               Seed controller and template weather controller
+│   ├── Controllers/               Projects, skills, profiles, and seed
+│   ├── Contracts/                 Request and response DTOs
 │   ├── Data/                      SkillSnapContext, seeder, migrations
 │   ├── Models/                    PortfolioUser, Project, Skill
+│   ├── Validation/                URL and skill-level validators
 │   ├── Properties/
 │   ├── Program.cs
 │   └── appsettings*.json
@@ -43,7 +45,8 @@ SkillSnap/
 ├── SkillSnap.Tests/               NUnit test project
 ├── docs/
 │   ├── 01-Database-and-Models.md  Activity 1 models, schema, and seeding
-│   └── 02-Blazor-Components.md    Activity 2 components, parameters, and rendering
+│   ├── 02-Blazor-Components.md    Activity 2 components, parameters, and rendering
+│   └── 03-API-Endpoints.md        Activity 2 REST endpoints, DTOs, and CORS
 ├── benchmarks/                    Performance measurements
 ├── submission/                    Course submission artifacts
 ├── global.json
@@ -84,6 +87,9 @@ Local API URLs:
 - OpenAPI document: [http://localhost:5210/openapi/v1.json](http://localhost:5210/openapi/v1.json)
 - Swagger UI: [http://localhost:5210/swagger](http://localhost:5210/swagger)
 - Seed sample data: `POST` [http://localhost:5210/api/seed](http://localhost:5210/api/seed)
+- Projects: [http://localhost:5210/api/projects](http://localhost:5210/api/projects)
+- Skills: [http://localhost:5210/api/skills](http://localhost:5210/api/skills)
+- Profile: [http://localhost:5210/api/profiles/1](http://localhost:5210/api/profiles/1)
 
 OpenAPI, Swagger UI, and the seed endpoint are enabled in the Development environment for local testing.
 
@@ -100,7 +106,7 @@ Local client URLs:
 - Home: [http://localhost:5211](http://localhost:5211)
 - Sample portfolio: [http://localhost:5211/portfolio](http://localhost:5211/portfolio)
 
-The API and client use separate processes and ports so each application can be started independently. The portfolio page currently uses local sample data.
+The API and client use separate processes and ports so each application can be started independently. The portfolio page currently uses local sample data. CORS on the API allows `http://localhost:5211` and `https://localhost:7211`.
 
 ## Tests
 
@@ -112,6 +118,7 @@ dotnet test SkillSnap.sln
 
 - [Activity 1: Data Models and Database Foundation](docs/01-Database-and-Models.md)
 - [Activity 2: Blazor Layout and Reusable Components](docs/02-Blazor-Components.md)
+- [Activity 2: REST API Endpoints and CORS](docs/03-API-Endpoints.md)
 
 ## Version control
 

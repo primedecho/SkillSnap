@@ -5,12 +5,45 @@ Accept: application/json
 
 ###
 
-GET {{SkillSnap.Api_HostAddress}}/weatherforecast/
+POST {{SkillSnap.Api_HostAddress}}/api/seed
 Accept: application/json
 
 ###
 
-POST {{SkillSnap.Api_HostAddress}}/api/seed
+GET {{SkillSnap.Api_HostAddress}}/api/projects
+Accept: application/json
+
+###
+
+POST {{SkillSnap.Api_HostAddress}}/api/projects
+Content-Type: application/json
+
+{
+  "title": "Northwind Atlas",
+  "description": "A documentation site that turns API notes into searchable guides.",
+  "imageUrl": "https://example.com/images/northwind-atlas.png",
+  "portfolioUserId": 1
+}
+
+###
+
+GET {{SkillSnap.Api_HostAddress}}/api/skills
+Accept: application/json
+
+###
+
+POST {{SkillSnap.Api_HostAddress}}/api/skills
+Content-Type: application/json
+
+{
+  "name": "ASP.NET Core",
+  "level": "Advanced",
+  "portfolioUserId": 1
+}
+
+###
+
+GET {{SkillSnap.Api_HostAddress}}/api/profiles/1
 Accept: application/json
 
 ###
