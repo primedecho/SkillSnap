@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration. Activity 3 adds Identity, JWT authentication, portfolio authorization, and Blazor login. Activity 4 completes secured project, skill, and profile management, then adds public-read caching and query optimization.
+SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration. Activity 3 adds Identity, JWT authentication, portfolio authorization, and Blazor login. Activity 4 completes secured project, skill, and profile management, then adds public-read caching, query optimization, and shared Blazor state.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API exposes profiles, projects, and skills, including GET, PUT, and DELETE by id. Public reads stay anonymous and can be served from a short-duration memory cache of response DTOs. Creating or changing portfolio content requires a JWT, and ownership comes from the authenticated account. Writes invalidate the public cache. The Blazor client can register, log in, restore a short-lived session, and add, edit, or delete the signed-in user's projects and skills. The API still authorizes every write. CORS allows the Blazor client development origins.
+The solution builds. The API exposes profiles, projects, and skills, including GET, PUT, and DELETE by id. Public reads stay anonymous and can be served from a short-duration memory cache of response DTOs. Creating or changing portfolio content requires a JWT, and ownership comes from the authenticated account. Writes invalidate the public cache. The Blazor client can register, log in, restore a short-lived session, and add, edit, or delete the signed-in user's projects and skills. Shared client state reuses loaded portfolio data across components and clears private editing state on logout or account change. The API still authorizes every write. CORS allows the Blazor client development origins.
 
 ## Technologies
 
@@ -43,7 +43,7 @@ SkillSnap/
 │   ├── Layout/                    Responsive shell and navigation
 │   ├── Models/                    Client display, form, and session models
 │   ├── Pages/                     Home, Portfolio, Login, Register, and Manage
-│   ├── Services/                  Auth, session, profile, project, and skill clients
+│   ├── Services/                  Auth, session, shared portfolio state, and API clients
 │   ├── Validation/                Client form validators
 │   ├── Properties/
 │   ├── wwwroot/
@@ -57,7 +57,8 @@ SkillSnap/
 │   ├── 05-Authentication-and-Authorization.md
 │   ├── 06-Blazor-Authentication.md
 │   ├── 07-CRUD-Functionality.md
-│   └── 08-Caching-and-Optimization.md
+│   ├── 08-Caching-and-Optimization.md
+│   └── 09-State-Management.md
 ├── benchmarks/                    Performance measurements and comparison
 ├── submission/                    Course submission artifacts
 ├── global.json
@@ -154,6 +155,7 @@ dotnet test SkillSnap.sln
 - [Activity 3: Blazor Authentication](docs/06-Blazor-Authentication.md)
 - [Activity 4: Portfolio CRUD Functionality](docs/07-CRUD-Functionality.md)
 - [Activity 4: Caching and Query Optimization](docs/08-Caching-and-Optimization.md)
+- [Activity 4: Blazor State Management](docs/09-State-Management.md)
 - [Performance comparison](benchmarks/01-Performance-Comparison.md)
 
 ## Version control

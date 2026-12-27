@@ -10,6 +10,8 @@ public sealed class UserSession
 
     public string Email { get; set; } = string.Empty;
 
+    public string UserId { get; set; } = string.Empty;
+
     public IReadOnlyList<string> Roles { get; set; } = [];
 
     public int? PortfolioUserId { get; set; }

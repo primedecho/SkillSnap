@@ -13,11 +13,16 @@ public sealed class SkillSnapApiClient
 
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly UserSessionService _sessionService;
+    private readonly ApiRequestCounter _requestCounter;
 
-    public SkillSnapApiClient(IHttpClientFactory httpClientFactory, UserSessionService sessionService)
+    public SkillSnapApiClient(
+        IHttpClientFactory httpClientFactory,
+        UserSessionService sessionService,
+        ApiRequestCounter requestCounter)
     {
         _httpClientFactory = httpClientFactory;
         _sessionService = sessionService;
+        _requestCounter = requestCounter;
     }
 
     public Task<ApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default)
@@ -51,6 +56,7 @@ public sealed class SkillSnapApiClient
     {
         try
         {
+            _requestCounter.Increment();
             using HttpResponseMessage response = await CreateClient().DeleteAsync(path, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
@@ -85,6 +91,7 @@ public sealed class SkillSnapApiClient
     {
         try
         {
+            _requestCounter.Increment();
             using HttpResponseMessage response = await send(CreateClient());
             if (!response.IsSuccessStatusCode)
             {

@@ -7,15 +7,18 @@ public sealed class AuthService
 {
     private readonly SkillSnapApiClient _apiClient;
     private readonly UserSessionService _sessionService;
+    private readonly PortfolioStateService _portfolioState;
     private readonly CustomAuthenticationStateProvider _authenticationStateProvider;
 
     public AuthService(
         SkillSnapApiClient apiClient,
         UserSessionService sessionService,
+        PortfolioStateService portfolioState,
         CustomAuthenticationStateProvider authenticationStateProvider)
     {
         _apiClient = apiClient;
         _sessionService = sessionService;
+        _portfolioState = portfolioState;
         _authenticationStateProvider = authenticationStateProvider;
     }
 
@@ -47,6 +50,7 @@ public sealed class AuthService
     public async Task LogoutAsync()
     {
         await _sessionService.ClearAsync();
+        _portfolioState.Clear();
         _authenticationStateProvider.NotifyAuthenticationStateChanged();
     }
 
@@ -62,12 +66,14 @@ public sealed class AuthService
         try
         {
             await _sessionService.SetSessionAsync(result.Value);
+            _portfolioState.Clear();
             _authenticationStateProvider.NotifyAuthenticationStateChanged();
             return result;
         }
         catch (InvalidOperationException ex)
         {
             await _sessionService.ClearAsync();
+            _portfolioState.Clear();
             return ApiResult<AuthResponse>.Fail(ex.Message);
         }
     }

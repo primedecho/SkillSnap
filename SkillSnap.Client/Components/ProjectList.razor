@@ -1,4 +1,7 @@
+@inject PortfolioStateService PortfolioState
 @inject ProjectService ProjectService
+@inject UserSessionService SessionService
+@implements IDisposable
 
 <section class="project-list" aria-labelledby="project-list-heading">
     <h2 id="project-list-heading">Projects</h2>
@@ -20,33 +23,36 @@
         <div class="project-grid">
             @foreach (PortfolioProject project in projects)
             {
-                <article class="project-card">
+                <article class="project-card @(IsSelected(project.Id) ? "selected" : null)">
                     <img src="@project.ImageUrl" alt="@($"{project.Title} preview")" />
                     <div class="project-copy">
                         <h3>@project.Title</h3>
                         <p>@project.Description</p>
-                        @if (AllowEditing)
-                        {
-                            <AuthorizeView>
-                                <Authorized Context="authState">
-                                    <div class="project-actions">
+                        <div class="project-actions">
+                            <button class="btn btn-secondary" type="button" @onclick="() => SelectProject(project.Id)">
+                                @(IsSelected(project.Id) ? "Selected" : "Select")
+                            </button>
+                            @if (AllowEditing && CanEditCurrentProfile)
+                            {
+                                <AuthorizeView>
+                                    <Authorized Context="authState">
                                         <button class="btn btn-secondary" type="button" @onclick="() => BeginEditAsync(project.Id)">
                                             Edit
                                         </button>
                                         <button class="btn btn-danger" type="button" @onclick="() => RequestDelete(project)">
                                             Delete
                                         </button>
-                                    </div>
-                                </Authorized>
-                            </AuthorizeView>
-                        }
+                                    </Authorized>
+                                </AuthorizeView>
+                            }
+                        </div>
                     </div>
                 </article>
             }
         </div>
     }
 
-    @if (AllowEditing)
+    @if (AllowEditing && CanEditCurrentProfile)
     {
         <AuthorizeView>
             <Authorized Context="authState">
@@ -153,26 +159,51 @@
     private int? editingProjectId;
     private bool isLoading = true;
     private bool isSaving;
+    private bool subscribed;
     private string? loadError;
     private string? formError;
     private string? formSuccess;
+
+    private bool CanEditCurrentProfile => SessionService.CanEditProfile(ProfileId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SessionService.GetSessionAsync();
+        if (!subscribed)
+        {
+            PortfolioState.StateChanged += HandleStateChanged;
+            SessionService.StateChanged += HandleStateChanged;
+            subscribed = true;
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {
         newProject.PortfolioUserId = ProfileId;
         await LoadProjectsAsync();
+        RestoreEditingState();
     }
 
-    private async Task LoadProjectsAsync(bool showLoading = true)
+    public void Dispose()
     {
-        if (showLoading)
+        if (subscribed)
+        {
+            PortfolioState.StateChanged -= HandleStateChanged;
+            SessionService.StateChanged -= HandleStateChanged;
+            subscribed = false;
+        }
+    }
+
+    private async Task LoadProjectsAsync(bool showLoading = true, bool forceRefresh = false)
+    {
+        if (showLoading && projects.Count == 0)
         {
             isLoading = true;
         }
 
         loadError = null;
 
-        ApiResult<List<PortfolioProject>> result = await ProjectService.GetProjectsAsync();
+        ApiResult<PortfolioProfile> result = await PortfolioState.GetProfileAsync(ProfileId, forceRefresh);
         projects.Clear();
 
         if (!result.IsSuccess || result.Value is null)
@@ -181,14 +212,48 @@
         }
         else
         {
-            projects.AddRange(result.Value.Where(project => project.PortfolioUserId == ProfileId));
+            projects.AddRange(result.Value.Projects.Where(project => project.PortfolioUserId == ProfileId));
         }
 
         isLoading = false;
     }
 
+    private void RestoreEditingState()
+    {
+        SessionService.ClearEditingStateIfNotOwnedByCurrentUser();
+        if (!AllowEditing || !SessionService.IsEditingOwnedByCurrentUser(ProfileId))
+        {
+            editingProjectId = null;
+            projectToDelete = null;
+            editProject = new UpdateProjectRequest();
+            return;
+        }
+
+        editingProjectId = SessionService.EditingState.EditingProjectId;
+        if (editingProjectId is int && SessionService.EditingState.ProjectDraft is UpdateProjectRequest draft)
+        {
+            editProject = new UpdateProjectRequest
+            {
+                Title = draft.Title,
+                Description = draft.Description,
+                ImageUrl = draft.ImageUrl
+            };
+        }
+
+        int? pendingDeleteId = SessionService.EditingState.PendingDeleteProjectId;
+        projectToDelete = pendingDeleteId is int deleteId
+            ? projects.FirstOrDefault(project => project.Id == deleteId)
+            : null;
+    }
+
     private async Task AddProjectAsync()
     {
+        if (!CanEditCurrentProfile)
+        {
+            formError = "You can only add projects to your own portfolio.";
+            return;
+        }
+
         isSaving = true;
         formError = null;
         formSuccess = null;
@@ -204,6 +269,7 @@
 
         formSuccess = "Project added.";
         newProject = new CreateProjectRequest { PortfolioUserId = ProfileId };
+        await PortfolioState.RefreshProfileAsync(ProfileId);
         await LoadProjectsAsync(showLoading: false);
         isSaving = false;
     }
@@ -214,31 +280,46 @@
         formSuccess = null;
         projectToDelete = null;
 
-        ApiResult<PortfolioProject> result = await ProjectService.GetProjectAsync(projectId);
-        if (!result.IsSuccess || result.Value is null)
+        PortfolioProject? project = projects.FirstOrDefault(item => item.Id == projectId);
+        if (project is null)
         {
-            formError = result.ErrorMessage ?? "The project could not be loaded for editing.";
+            ApiResult<PortfolioProject> result = await ProjectService.GetProjectAsync(projectId);
+            if (!result.IsSuccess || result.Value is null || result.Value.PortfolioUserId != ProfileId)
+            {
+                formError = result.ErrorMessage ?? "The project could not be loaded for editing.";
+                return;
+            }
+
+            project = result.Value;
+        }
+
+        var draft = new UpdateProjectRequest
+        {
+            Title = project.Title,
+            Description = project.Description,
+            ImageUrl = project.ImageUrl
+        };
+
+        if (!SessionService.TryBeginProjectEdit(ProfileId, projectId, draft))
+        {
+            formError = "Editing state is limited to the signed-in portfolio owner.";
             return;
         }
 
         editingProjectId = projectId;
-        editProject = new UpdateProjectRequest
-        {
-            Title = result.Value.Title,
-            Description = result.Value.Description,
-            ImageUrl = result.Value.ImageUrl
-        };
+        editProject = draft;
     }
 
     private void CancelEdit()
     {
+        SessionService.CancelProjectEdit();
         editingProjectId = null;
         editProject = new UpdateProjectRequest();
     }
 
     private async Task SaveProjectAsync()
     {
-        if (editingProjectId is not int projectId)
+        if (editingProjectId is not int projectId || !CanEditCurrentProfile)
         {
             return;
         }
@@ -257,6 +338,7 @@
 
         formSuccess = "Project updated.";
         CancelEdit();
+        await PortfolioState.RefreshProfileAsync(ProfileId);
         await LoadProjectsAsync(showLoading: false);
         isSaving = false;
     }
@@ -265,18 +347,25 @@
     {
         formError = null;
         formSuccess = null;
-        CancelEdit();
+        if (!SessionService.TryBeginProjectDelete(ProfileId, project.Id))
+        {
+            formError = "Delete confirmation is limited to the signed-in portfolio owner.";
+            return;
+        }
+
+        editingProjectId = null;
         projectToDelete = project;
     }
 
     private void CancelDelete()
     {
+        SessionService.CancelDeletes();
         projectToDelete = null;
     }
 
     private async Task ConfirmDeleteAsync()
     {
-        if (projectToDelete is null)
+        if (projectToDelete is null || !CanEditCurrentProfile)
         {
             return;
         }
@@ -295,7 +384,28 @@
 
         formSuccess = "Project deleted.";
         projectToDelete = null;
+        SessionService.CancelDeletes();
+        await PortfolioState.RefreshProfileAsync(ProfileId);
         await LoadProjectsAsync(showLoading: false);
         isSaving = false;
+    }
+
+    private void SelectProject(int projectId)
+    {
+        SessionService.SelectProject(ProfileId, projectId);
+    }
+
+    private bool IsSelected(int projectId) =>
+        SessionService.EditingState.SelectedProjectProfileId == ProfileId
+        && SessionService.EditingState.SelectedProjectId == projectId;
+
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadProjectsAsync(showLoading: false);
+            RestoreEditingState();
+            StateHasChanged();
+        });
     }
 }

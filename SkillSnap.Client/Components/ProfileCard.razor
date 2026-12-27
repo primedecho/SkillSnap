@@ -1,4 +1,5 @@
-@inject ProfileService ProfileService
+@inject PortfolioStateService PortfolioState
+@implements IDisposable
 
 @if (isLoading)
 {
@@ -32,6 +33,16 @@ else
     private PortfolioProfile? profile;
     private bool isLoading = true;
     private string? errorMessage;
+    private bool subscribed;
+
+    protected override void OnInitialized()
+    {
+        if (!subscribed)
+        {
+            PortfolioState.StateChanged += HandleStateChanged;
+            subscribed = true;
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -40,16 +51,25 @@ else
 
     public async Task RefreshAsync()
     {
-        await LoadProfileAsync();
+        await LoadProfileAsync(forceRefresh: true);
         StateHasChanged();
     }
 
-    private async Task LoadProfileAsync()
+    public void Dispose()
     {
-        isLoading = true;
+        if (subscribed)
+        {
+            PortfolioState.StateChanged -= HandleStateChanged;
+            subscribed = false;
+        }
+    }
+
+    private async Task LoadProfileAsync(bool forceRefresh = false)
+    {
+        isLoading = profile is null;
         errorMessage = null;
 
-        ApiResult<PortfolioProfile> result = await ProfileService.GetProfileAsync(ProfileId);
+        ApiResult<PortfolioProfile> result = await PortfolioState.GetProfileAsync(ProfileId, forceRefresh);
         if (!result.IsSuccess || result.Value is null)
         {
             profile = null;
@@ -61,5 +81,14 @@ else
         }
 
         isLoading = false;
+    }
+
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadProfileAsync();
+            StateHasChanged();
+        });
     }
 }

@@ -1,8 +1,11 @@
 @page "/manage"
 @attribute [Authorize]
 @inject AuthService AuthService
+@inject UserSessionService SessionService
+@inject PortfolioStateService PortfolioState
 @inject ProfileService ProfileService
 @inject NavigationManager Navigation
+@implements IDisposable
 
 <PageTitle>Manage portfolio</PageTitle>
 
@@ -23,7 +26,7 @@
     }
     else if (profile is not null && profileId is int id)
     {
-        <ProfileCard @ref="profileCard" ProfileId="@id" />
+        <ProfileCard ProfileId="@id" />
 
         <EditForm Model="profileForm" OnValidSubmit="SaveProfileAsync" class="add-form">
             <h2>Edit profile</h2>
@@ -32,19 +35,19 @@
 
             <label>
                 Name
-                <InputText @bind-Value="profileForm.Name" />
+                <InputText @bind-Value="profileForm.Name" @bind-Value:after="RememberProfileDraft" />
             </label>
             <ValidationMessage For="@(() => profileForm.Name)" />
 
             <label>
                 Bio
-                <InputTextArea @bind-Value="profileForm.Bio" />
+                <InputTextArea @bind-Value="profileForm.Bio" @bind-Value:after="RememberProfileDraft" />
             </label>
             <ValidationMessage For="@(() => profileForm.Bio)" />
 
             <label>
                 Profile image URL
-                <InputText @bind-Value="profileForm.ProfileImageUrl" />
+                <InputText @bind-Value="profileForm.ProfileImageUrl" @bind-Value:after="RememberProfileDraft" />
             </label>
             <ValidationMessage For="@(() => profileForm.ProfileImageUrl)" />
 
@@ -68,20 +71,20 @@
 </section>
 
 @code {
-    private ProfileCard? profileCard;
     private int? profileId;
     private PortfolioProfile? profile;
     private UpdateProfileRequest profileForm = new();
     private bool isLoading = true;
     private bool isSaving;
+    private bool subscribed;
     private string? loadError;
     private string? formError;
     private string? formSuccess;
 
     protected override async Task OnInitializedAsync()
     {
-        UserSession? session = await AuthService.GetSessionAsync();
-        if (session?.PortfolioUserId is not int id)
+        UserSession? session = await SessionService.GetSessionAsync();
+        if (session?.PortfolioUserId is not int id || !SessionService.CanEditProfile(id))
         {
             await AuthService.LogoutAsync();
             Navigation.NavigateTo("login");
@@ -89,24 +92,41 @@
         }
 
         profileId = id;
+        if (!subscribed)
+        {
+            PortfolioState.StateChanged += HandleStateChanged;
+            SessionService.StateChanged += HandleStateChanged;
+            subscribed = true;
+        }
+
         await LoadProfileAsync();
     }
 
-    private async Task LoadProfileAsync(bool showLoading = true)
+    public void Dispose()
+    {
+        if (subscribed)
+        {
+            PortfolioState.StateChanged -= HandleStateChanged;
+            SessionService.StateChanged -= HandleStateChanged;
+            subscribed = false;
+        }
+    }
+
+    private async Task LoadProfileAsync(bool showLoading = true, bool forceRefresh = false)
     {
         if (profileId is not int id)
         {
             return;
         }
 
-        if (showLoading)
+        if (showLoading && profile is null)
         {
             isLoading = true;
         }
 
         loadError = null;
 
-        ApiResult<PortfolioProfile> result = await ProfileService.GetProfileAsync(id);
+        ApiResult<PortfolioProfile> result = await PortfolioState.GetProfileAsync(id, forceRefresh);
         if (result.IsUnauthorized)
         {
             await AuthService.LogoutAsync();
@@ -122,20 +142,41 @@
         else
         {
             profile = result.Value;
-            profileForm = new UpdateProfileRequest
+            if (SessionService.IsEditingOwnedByCurrentUser(id)
+                && SessionService.EditingState.ProfileDraft is UpdateProfileRequest draft)
             {
-                Name = profile.Name,
-                Bio = profile.Bio,
-                ProfileImageUrl = profile.ProfileImageUrl
-            };
+                profileForm = new UpdateProfileRequest
+                {
+                    Name = draft.Name,
+                    Bio = draft.Bio,
+                    ProfileImageUrl = draft.ProfileImageUrl
+                };
+            }
+            else
+            {
+                profileForm = new UpdateProfileRequest
+                {
+                    Name = profile.Name,
+                    Bio = profile.Bio,
+                    ProfileImageUrl = profile.ProfileImageUrl
+                };
+            }
         }
 
         isLoading = false;
     }
 
+    private void RememberProfileDraft()
+    {
+        if (profileId is int id)
+        {
+            SessionService.RememberProfileDraft(id, profileForm);
+        }
+    }
+
     private async Task SaveProfileAsync()
     {
-        if (profileId is not int id)
+        if (profileId is not int id || !SessionService.CanEditProfile(id))
         {
             return;
         }
@@ -152,7 +193,7 @@
             return;
         }
 
-        if (!result.IsSuccess)
+        if (!result.IsSuccess || result.Value is null)
         {
             formError = result.ErrorMessage ?? "The profile could not be saved.";
             isSaving = false;
@@ -160,12 +201,23 @@
         }
 
         formSuccess = "Profile updated.";
+        SessionService.ClearPrivateState();
+        PortfolioState.ReplaceProfile(result.Value);
         await LoadProfileAsync(showLoading: false);
-        if (profileCard is not null)
-        {
-            await profileCard.RefreshAsync();
-        }
-
         isSaving = false;
+    }
+
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (isSaving)
+            {
+                return;
+            }
+
+            await LoadProfileAsync(showLoading: false);
+            StateHasChanged();
+        });
     }
 }

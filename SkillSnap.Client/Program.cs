@@ -21,6 +21,7 @@ if (string.IsNullOrWhiteSpace(apiBaseUrl))
 
 builder.Services.AddAuthorizationCore();
 builder.Services.AddSingleton<UserSessionService>();
+builder.Services.AddSingleton<ApiRequestCounter>();
 builder.Services.AddSingleton<CustomAuthenticationStateProvider>();
 builder.Services.AddSingleton<AuthenticationStateProvider>(provider =>
     provider.GetRequiredService<CustomAuthenticationStateProvider>());
@@ -31,9 +32,10 @@ builder.Services.AddHttpClient("SkillSnapApi", client =>
     client.BaseAddress = new Uri(apiBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(10);
 }).AddHttpMessageHandler<ApiAuthorizationHandler>();
-builder.Services.AddScoped<SkillSnapApiClient>();
-builder.Services.AddScoped<ProjectService>();
-builder.Services.AddScoped<SkillService>();
-builder.Services.AddScoped<ProfileService>();
+builder.Services.AddSingleton<SkillSnapApiClient>();
+builder.Services.AddSingleton<ProjectService>();
+builder.Services.AddSingleton<SkillService>();
+builder.Services.AddSingleton<ProfileService>();
+builder.Services.AddSingleton<PortfolioStateService>();
 
 await builder.Build().RunAsync();

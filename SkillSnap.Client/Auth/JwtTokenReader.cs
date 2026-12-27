@@ -39,6 +39,9 @@ public static class JwtTokenReader
 
             info = new JwtTokenInfo
             {
+                UserId = ReadString(root, ClaimTypes.NameIdentifier)
+                    ?? ReadString(root, "nameid")
+                    ?? ReadString(root, "sub"),
                 Email = ReadString(root, ClaimTypes.Email) ?? ReadString(root, "email"),
                 Name = ReadString(root, ClaimTypes.Name) ?? ReadString(root, "unique_name") ?? ReadString(root, "sub"),
                 PortfolioUserId = ReadInt(root, "portfolio_user_id"),
@@ -119,6 +122,8 @@ public static class JwtTokenReader
 
 public sealed class JwtTokenInfo
 {
+    public string? UserId { get; init; }
+
     public string? Email { get; init; }
 
     public string? Name { get; init; }

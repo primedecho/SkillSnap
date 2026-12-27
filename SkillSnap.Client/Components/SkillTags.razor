@@ -1,4 +1,7 @@
+@inject PortfolioStateService PortfolioState
 @inject SkillService SkillService
+@inject UserSessionService SessionService
+@implements IDisposable
 
 <section class="skill-tags" aria-labelledby="skill-tags-heading">
     <h2 id="skill-tags-heading">Skills</h2>
@@ -23,7 +26,7 @@
                 <li class="skill-tag @GetLevelClass(skill.Level)">
                     <span class="skill-name">@skill.Name</span>
                     <span class="skill-level">@skill.Level</span>
-                    @if (AllowEditing)
+                    @if (AllowEditing && CanEditCurrentProfile)
                     {
                         <AuthorizeView>
                             <Authorized Context="authState">
@@ -39,7 +42,7 @@
         </ul>
     }
 
-    @if (AllowEditing)
+    @if (AllowEditing && CanEditCurrentProfile)
     {
         <AuthorizeView>
             <Authorized Context="authState">
@@ -146,26 +149,51 @@
     private int? editingSkillId;
     private bool isLoading = true;
     private bool isSaving;
+    private bool subscribed;
     private string? loadError;
     private string? formError;
     private string? formSuccess;
+
+    private bool CanEditCurrentProfile => SessionService.CanEditProfile(ProfileId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SessionService.GetSessionAsync();
+        if (!subscribed)
+        {
+            PortfolioState.StateChanged += HandleStateChanged;
+            SessionService.StateChanged += HandleStateChanged;
+            subscribed = true;
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {
         newSkill.PortfolioUserId = ProfileId;
         await LoadSkillsAsync();
+        RestoreEditingState();
     }
 
-    private async Task LoadSkillsAsync(bool showLoading = true)
+    public void Dispose()
     {
-        if (showLoading)
+        if (subscribed)
+        {
+            PortfolioState.StateChanged -= HandleStateChanged;
+            SessionService.StateChanged -= HandleStateChanged;
+            subscribed = false;
+        }
+    }
+
+    private async Task LoadSkillsAsync(bool showLoading = true, bool forceRefresh = false)
+    {
+        if (showLoading && skills.Count == 0)
         {
             isLoading = true;
         }
 
         loadError = null;
 
-        ApiResult<List<PortfolioSkill>> result = await SkillService.GetSkillsAsync();
+        ApiResult<PortfolioProfile> result = await PortfolioState.GetProfileAsync(ProfileId, forceRefresh);
         skills.Clear();
 
         if (!result.IsSuccess || result.Value is null)
@@ -174,14 +202,47 @@
         }
         else
         {
-            skills.AddRange(result.Value.Where(skill => skill.PortfolioUserId == ProfileId));
+            skills.AddRange(result.Value.Skills.Where(skill => skill.PortfolioUserId == ProfileId));
         }
 
         isLoading = false;
     }
 
+    private void RestoreEditingState()
+    {
+        SessionService.ClearEditingStateIfNotOwnedByCurrentUser();
+        if (!AllowEditing || !SessionService.IsEditingOwnedByCurrentUser(ProfileId))
+        {
+            editingSkillId = null;
+            skillToDelete = null;
+            editSkill = new UpdateSkillRequest();
+            return;
+        }
+
+        editingSkillId = SessionService.EditingState.EditingSkillId;
+        if (editingSkillId is int && SessionService.EditingState.SkillDraft is UpdateSkillRequest draft)
+        {
+            editSkill = new UpdateSkillRequest
+            {
+                Name = draft.Name,
+                Level = draft.Level
+            };
+        }
+
+        int? pendingDeleteId = SessionService.EditingState.PendingDeleteSkillId;
+        skillToDelete = pendingDeleteId is int deleteId
+            ? skills.FirstOrDefault(skill => skill.Id == deleteId)
+            : null;
+    }
+
     private async Task AddSkillAsync()
     {
+        if (!CanEditCurrentProfile)
+        {
+            formError = "You can only add skills to your own portfolio.";
+            return;
+        }
+
         isSaving = true;
         formError = null;
         formSuccess = null;
@@ -197,6 +258,7 @@
 
         formSuccess = "Skill added.";
         newSkill = new CreateSkillRequest { PortfolioUserId = ProfileId };
+        await PortfolioState.RefreshProfileAsync(ProfileId);
         await LoadSkillsAsync(showLoading: false);
         isSaving = false;
     }
@@ -207,30 +269,45 @@
         formSuccess = null;
         skillToDelete = null;
 
-        ApiResult<PortfolioSkill> result = await SkillService.GetSkillAsync(skillId);
-        if (!result.IsSuccess || result.Value is null)
+        PortfolioSkill? skill = skills.FirstOrDefault(item => item.Id == skillId);
+        if (skill is null)
         {
-            formError = result.ErrorMessage ?? "The skill could not be loaded for editing.";
+            ApiResult<PortfolioSkill> result = await SkillService.GetSkillAsync(skillId);
+            if (!result.IsSuccess || result.Value is null || result.Value.PortfolioUserId != ProfileId)
+            {
+                formError = result.ErrorMessage ?? "The skill could not be loaded for editing.";
+                return;
+            }
+
+            skill = result.Value;
+        }
+
+        var draft = new UpdateSkillRequest
+        {
+            Name = skill.Name,
+            Level = skill.Level
+        };
+
+        if (!SessionService.TryBeginSkillEdit(ProfileId, skillId, draft))
+        {
+            formError = "Editing state is limited to the signed-in portfolio owner.";
             return;
         }
 
         editingSkillId = skillId;
-        editSkill = new UpdateSkillRequest
-        {
-            Name = result.Value.Name,
-            Level = result.Value.Level
-        };
+        editSkill = draft;
     }
 
     private void CancelEdit()
     {
+        SessionService.CancelSkillEdit();
         editingSkillId = null;
         editSkill = new UpdateSkillRequest();
     }
 
     private async Task SaveSkillAsync()
     {
-        if (editingSkillId is not int skillId)
+        if (editingSkillId is not int skillId || !CanEditCurrentProfile)
         {
             return;
         }
@@ -249,6 +326,7 @@
 
         formSuccess = "Skill updated.";
         CancelEdit();
+        await PortfolioState.RefreshProfileAsync(ProfileId);
         await LoadSkillsAsync(showLoading: false);
         isSaving = false;
     }
@@ -257,18 +335,25 @@
     {
         formError = null;
         formSuccess = null;
-        CancelEdit();
+        if (!SessionService.TryBeginSkillDelete(ProfileId, skill.Id))
+        {
+            formError = "Delete confirmation is limited to the signed-in portfolio owner.";
+            return;
+        }
+
+        editingSkillId = null;
         skillToDelete = skill;
     }
 
     private void CancelDelete()
     {
+        SessionService.CancelDeletes();
         skillToDelete = null;
     }
 
     private async Task ConfirmDeleteAsync()
     {
-        if (skillToDelete is null)
+        if (skillToDelete is null || !CanEditCurrentProfile)
         {
             return;
         }
@@ -287,8 +372,20 @@
 
         formSuccess = "Skill deleted.";
         skillToDelete = null;
+        SessionService.CancelDeletes();
+        await PortfolioState.RefreshProfileAsync(ProfileId);
         await LoadSkillsAsync(showLoading: false);
         isSaving = false;
+    }
+
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadSkillsAsync(showLoading: false);
+            RestoreEditingState();
+            StateHasChanged();
+        });
     }
 
     private static string GetLevelClass(string level) => level.ToLowerInvariant() switch

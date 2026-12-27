@@ -39,6 +39,11 @@ public sealed class CustomAuthenticationStateProvider : AuthenticationStateProvi
             new(ClaimTypes.Email, session.Email)
         };
 
+        if (!string.IsNullOrWhiteSpace(session.UserId))
+        {
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, session.UserId));
+        }
+
         if (session.PortfolioUserId is int portfolioUserId)
         {
             claims.Add(new Claim("portfolio_user_id", portfolioUserId.ToString()));
