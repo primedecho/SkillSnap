@@ -15,7 +15,7 @@ partial class SkillSnapContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227154944_AddIdentity";
+    public override string LastMigrationId => "20261227160626_AddSkillLevelIndex";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -316,6 +316,8 @@ partial class SkillSnapContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
+
+                b.HasIndex("Level");
 
                 b.HasIndex("PortfolioUserId", "Name")
                     .IsUnique();

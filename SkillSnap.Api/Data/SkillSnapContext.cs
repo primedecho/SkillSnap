@@ -87,6 +87,7 @@ public class SkillSnapContext : IdentityDbContext<ApplicationUser>
             entity.Property(skill => skill.Level).IsRequired().HasMaxLength(40);
             entity.Property(skill => skill.PortfolioUserId).IsRequired();
             entity.HasIndex(skill => new { skill.PortfolioUserId, skill.Name }).IsUnique();
+            entity.HasIndex(skill => skill.Level);
         });
     }
 }

@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SkillSnap.Api.Auth;
+using SkillSnap.Api.Caching;
 using SkillSnap.Api.Data;
+using SkillSnap.Api.Diagnostics;
 using SkillSnap.Api.Models;
 using SkillSnap.Api.OpenApi;
 
@@ -36,7 +38,16 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddOperationTransformer<AuthorizeOperationTransformer>();
 });
-builder.Services.AddDbContext<SkillSnapContext>(options => options.UseSqlite(connectionString));
+builder.Services.Configure<PortfolioCacheOptions>(builder.Configuration.GetSection(PortfolioCacheOptions.SectionName));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<PortfolioCacheService>();
+builder.Services.AddSingleton<QueryCountInterceptor>();
+builder.Services.AddDbContext<SkillSnapContext>((serviceProvider, options) =>
+{
+    options.UseSqlite(connectionString);
+    options.AddInterceptors(serviceProvider.GetRequiredService<QueryCountInterceptor>());
+});
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
@@ -117,6 +128,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("SkillSnapClient");
+app.UseMiddleware<RequestInstrumentationMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

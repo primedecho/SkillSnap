@@ -1,0 +1,359 @@
+{
+  "label": "after",
+  "measuredAtUtc": "2026-12-27T16:07:49.520808+00:00",
+  "machine": "DESKTOP-CR2F9M3",
+  "dataset": {
+    "profiles": 40,
+    "projects": 320,
+    "skills": 240
+  },
+  "warmup": 20,
+  "iterations": 80,
+  "loggedQueryCountDuringMeasurements": 7,
+  "profileCacheProbe": {
+    "firstCache": "HIT",
+    "secondCache": "HIT",
+    "firstQueryCount": "0",
+    "secondQueryCount": "0"
+  },
+  "cacheMisses": [
+    {
+      "url": "https://localhost:7220/api/projects",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 62541,
+      "duration": {
+        "count": 1,
+        "minMs": 63.655,
+        "avgMs": 63.655,
+        "p50Ms": 63.655,
+        "p95Ms": 63.655,
+        "maxMs": 63.655
+      },
+      "queryCount": {
+        "min": 1,
+        "max": 1,
+        "avg": 1.0
+      },
+      "cacheStates": {
+        "hit": 0,
+        "miss": 1,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/projects/1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 192,
+      "duration": {
+        "count": 1,
+        "minMs": 67.335,
+        "avgMs": 67.335,
+        "p50Ms": 67.335,
+        "p95Ms": 67.335,
+        "maxMs": 67.335
+      },
+      "queryCount": {
+        "min": 1,
+        "max": 1,
+        "avg": 1.0
+      },
+      "cacheStates": {
+        "hit": 0,
+        "miss": 1,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/skills",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 17359,
+      "duration": {
+        "count": 1,
+        "minMs": 22.74,
+        "avgMs": 22.74,
+        "p50Ms": 22.74,
+        "p95Ms": 22.74,
+        "maxMs": 22.74
+      },
+      "queryCount": {
+        "min": 1,
+        "max": 1,
+        "avg": 1.0
+      },
+      "cacheStates": {
+        "hit": 0,
+        "miss": 1,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/skills/1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 68,
+      "duration": {
+        "count": 1,
+        "minMs": 20.733,
+        "avgMs": 20.733,
+        "p50Ms": 20.733,
+        "p95Ms": 20.733,
+        "maxMs": 20.733
+      },
+      "queryCount": {
+        "min": 1,
+        "max": 1,
+        "avg": 1.0
+      },
+      "cacheStates": {
+        "hit": 0,
+        "miss": 1,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/profiles/1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 2171,
+      "duration": {
+        "count": 1,
+        "minMs": 52.647,
+        "avgMs": 52.647,
+        "p50Ms": 52.647,
+        "p95Ms": 52.647,
+        "maxMs": 52.647
+      },
+      "queryCount": {
+        "min": 1,
+        "max": 1,
+        "avg": 1.0
+      },
+      "cacheStates": {
+        "hit": 0,
+        "miss": 1,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/projects?portfolioUserId=1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 1545,
+      "duration": {
+        "count": 1,
+        "minMs": 19.495,
+        "avgMs": 19.495,
+        "p50Ms": 19.495,
+        "p95Ms": 19.495,
+        "maxMs": 19.495
+      },
+      "queryCount": {
+        "min": 1,
+        "max": 1,
+        "avg": 1.0
+      },
+      "cacheStates": {
+        "hit": 0,
+        "miss": 1,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/skills?portfolioUserId=1&level=Advanced",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 70,
+      "duration": {
+        "count": 1,
+        "minMs": 32.142,
+        "avgMs": 32.142,
+        "p50Ms": 32.142,
+        "p95Ms": 32.142,
+        "maxMs": 32.142
+      },
+      "queryCount": {
+        "min": 1,
+        "max": 1,
+        "avg": 1.0
+      },
+      "cacheStates": {
+        "hit": 0,
+        "miss": 1,
+        "bypass": 0
+      }
+    }
+  ],
+  "endpoints": [
+    {
+      "url": "https://localhost:7220/api/projects",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 62541,
+      "duration": {
+        "count": 80,
+        "minMs": 14.699,
+        "avgMs": 18.769,
+        "p50Ms": 15.719,
+        "p95Ms": 32.681,
+        "maxMs": 42.196
+      },
+      "queryCount": {
+        "min": 0,
+        "max": 0,
+        "avg": 0.0
+      },
+      "cacheStates": {
+        "hit": 80,
+        "miss": 0,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/projects/1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 192,
+      "duration": {
+        "count": 80,
+        "minMs": 14.238,
+        "avgMs": 20.552,
+        "p50Ms": 15.478,
+        "p95Ms": 44.947,
+        "maxMs": 51.97
+      },
+      "queryCount": {
+        "min": 0,
+        "max": 0,
+        "avg": 0.0
+      },
+      "cacheStates": {
+        "hit": 80,
+        "miss": 0,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/skills",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 17359,
+      "duration": {
+        "count": 80,
+        "minMs": 14.228,
+        "avgMs": 18.337,
+        "p50Ms": 15.017,
+        "p95Ms": 33.666,
+        "maxMs": 40.608
+      },
+      "queryCount": {
+        "min": 0,
+        "max": 0,
+        "avg": 0.0
+      },
+      "cacheStates": {
+        "hit": 80,
+        "miss": 0,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/skills/1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 68,
+      "duration": {
+        "count": 80,
+        "minMs": 14.044,
+        "avgMs": 22.49,
+        "p50Ms": 15.54,
+        "p95Ms": 39.944,
+        "maxMs": 54.645
+      },
+      "queryCount": {
+        "min": 0,
+        "max": 0,
+        "avg": 0.0
+      },
+      "cacheStates": {
+        "hit": 80,
+        "miss": 0,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/profiles/1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 2171,
+      "duration": {
+        "count": 80,
+        "minMs": 13.989,
+        "avgMs": 18.079,
+        "p50Ms": 14.823,
+        "p95Ms": 33.851,
+        "maxMs": 38.595
+      },
+      "queryCount": {
+        "min": 0,
+        "max": 0,
+        "avg": 0.0
+      },
+      "cacheStates": {
+        "hit": 80,
+        "miss": 0,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/projects?portfolioUserId=1",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 1545,
+      "duration": {
+        "count": 80,
+        "minMs": 13.948,
+        "avgMs": 19.17,
+        "p50Ms": 14.867,
+        "p95Ms": 34.125,
+        "maxMs": 39.994
+      },
+      "queryCount": {
+        "min": 0,
+        "max": 0,
+        "avg": 0.0
+      },
+      "cacheStates": {
+        "hit": 80,
+        "miss": 0,
+        "bypass": 0
+      }
+    },
+    {
+      "url": "https://localhost:7220/api/skills?portfolioUserId=1&level=Advanced",
+      "available": true,
+      "status": 200,
+      "payloadBytes": 70,
+      "duration": {
+        "count": 80,
+        "minMs": 14.06,
+        "avgMs": 19.274,
+        "p50Ms": 15.249,
+        "p95Ms": 36.821,
+        "maxMs": 52.316
+      },
+      "queryCount": {
+        "min": 0,
+        "max": 0,
+        "avg": 0.0
+      },
+      "cacheStates": {
+        "hit": 80,
+        "miss": 0,
+        "bypass": 0
+      }
+    }
+  ]
+}

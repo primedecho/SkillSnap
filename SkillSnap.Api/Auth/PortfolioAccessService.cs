@@ -33,6 +33,7 @@ public sealed class PortfolioAccessService
         if (isAdmin)
         {
             bool exists = await _context.PortfolioUsers
+                .AsNoTracking()
                 .AnyAsync(profile => profile.Id == submittedPortfolioUserId, cancellationToken);
             return exists
                 ? AccessDecision.Allow(submittedPortfolioUserId)
@@ -67,6 +68,7 @@ public sealed class PortfolioAccessService
         if (principal.IsInRole(AppRoles.Admin))
         {
             bool exists = await _context.PortfolioUsers
+                .AsNoTracking()
                 .AnyAsync(profile => profile.Id == portfolioUserId, cancellationToken);
             return exists
                 ? AccessDecision.Allow(portfolioUserId)
@@ -97,9 +99,11 @@ public sealed class PortfolioAccessService
     {
         if (user.PortfolioUserId is int portfolioUserId)
         {
-            bool ownsProfile = await _context.PortfolioUsers.AnyAsync(
-                profile => profile.Id == portfolioUserId && profile.ApplicationUserId == user.Id,
-                cancellationToken);
+            bool ownsProfile = await _context.PortfolioUsers
+                .AsNoTracking()
+                .AnyAsync(
+                    profile => profile.Id == portfolioUserId && profile.ApplicationUserId == user.Id,
+                    cancellationToken);
             if (ownsProfile)
             {
                 return portfolioUserId;
@@ -107,6 +111,7 @@ public sealed class PortfolioAccessService
         }
 
         return await _context.PortfolioUsers
+            .AsNoTracking()
             .Where(profile => profile.ApplicationUserId == user.Id)
             .Select(profile => (int?)profile.Id)
             .FirstOrDefaultAsync(cancellationToken);

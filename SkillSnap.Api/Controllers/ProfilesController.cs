@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillSnap.Api.Auth;
+using SkillSnap.Api.Caching;
 using SkillSnap.Api.Contracts;
 using SkillSnap.Api.Data;
 using SkillSnap.Api.Models;
@@ -14,11 +15,13 @@ public class ProfilesController : ControllerBase
 {
     private readonly SkillSnapContext _context;
     private readonly PortfolioAccessService _access;
+    private readonly PortfolioCacheService _cache;
 
-    public ProfilesController(SkillSnapContext context, PortfolioAccessService access)
+    public ProfilesController(SkillSnapContext context, PortfolioAccessService access, PortfolioCacheService cache)
     {
         _context = context;
         _access = access;
+        _cache = cache;
     }
 
     [HttpGet("{id:int}")]
@@ -38,18 +41,48 @@ public class ProfilesController : ControllerBase
             });
         }
 
-        PortfolioUser? user = await _context.PortfolioUsers
-            .AsNoTracking()
-            .Include(portfolioUser => portfolioUser.Projects)
-            .Include(portfolioUser => portfolioUser.Skills)
-            .FirstOrDefaultAsync(portfolioUser => portfolioUser.Id == id, cancellationToken);
+        ProfileResponse? profile = await _cache.GetOrCreateAsync(
+            PortfolioCacheKeys.Profile(id),
+            async () => await _context.PortfolioUsers
+                .AsNoTracking()
+                .Where(portfolioUser => portfolioUser.Id == id)
+                .Select(portfolioUser => new ProfileResponse
+                {
+                    Id = portfolioUser.Id,
+                    Name = portfolioUser.Name,
+                    Bio = portfolioUser.Bio,
+                    ProfileImageUrl = portfolioUser.ProfileImageUrl,
+                    Projects = portfolioUser.Projects
+                        .OrderBy(project => project.Title)
+                        .Select(project => new ProjectResponse
+                        {
+                            Id = project.Id,
+                            Title = project.Title,
+                            Description = project.Description,
+                            ImageUrl = project.ImageUrl,
+                            PortfolioUserId = project.PortfolioUserId
+                        })
+                        .ToList(),
+                    Skills = portfolioUser.Skills
+                        .OrderBy(skill => skill.Name)
+                        .Select(skill => new SkillResponse
+                        {
+                            Id = skill.Id,
+                            Name = skill.Name,
+                            Level = skill.Level,
+                            PortfolioUserId = skill.PortfolioUserId
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync(cancellationToken),
+            HttpContext);
 
-        if (user is null)
+        if (profile is null)
         {
             return NotFound();
         }
 
-        return Ok(PortfolioMapper.ToResponse(user));
+        return Ok(profile);
     }
 
     [HttpPut("{id:int}")]
@@ -81,9 +114,11 @@ public class ProfilesController : ControllerBase
         }
 
         string name = request.Name.Trim();
-        bool duplicateName = await _context.PortfolioUsers.AnyAsync(
-            user => user.Name == name && user.Id != profile.Id,
-            cancellationToken);
+        bool duplicateName = await _context.PortfolioUsers
+            .AsNoTracking()
+            .AnyAsync(
+                user => user.Name == name && user.Id != profile.Id,
+                cancellationToken);
         if (duplicateName)
         {
             return Conflict(new ProblemDetails
@@ -98,6 +133,7 @@ public class ProfilesController : ControllerBase
         profile.Bio = request.Bio.Trim();
         profile.ProfileImageUrl = request.ProfileImageUrl.Trim();
         await _context.SaveChangesAsync(cancellationToken);
+        _cache.InvalidatePublicPortfolioData();
 
         return Ok(PortfolioMapper.ToResponse(profile));
     }

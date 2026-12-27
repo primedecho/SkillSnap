@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SkillSnap.Api.Auth;
+using SkillSnap.Api.Caching;
 using SkillSnap.Api.Data;
 
 namespace SkillSnap.Api.Controllers;
@@ -15,11 +16,13 @@ public class SeedController : ControllerBase
 {
     private readonly SkillSnapContext _context;
     private readonly IHostEnvironment _environment;
+    private readonly PortfolioCacheService _cache;
 
-    public SeedController(SkillSnapContext context, IHostEnvironment environment)
+    public SeedController(SkillSnapContext context, IHostEnvironment environment, PortfolioCacheService cache)
     {
         _context = context;
         _environment = environment;
+        _cache = cache;
     }
 
     /// <summary>
@@ -38,6 +41,7 @@ public class SeedController : ControllerBase
         }
 
         SeedResult result = DatabaseSeeder.Seed(_context);
+        _cache.InvalidatePublicPortfolioData();
         return Ok(result);
     }
 }

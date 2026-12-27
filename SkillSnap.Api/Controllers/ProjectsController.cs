@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillSnap.Api.Auth;
+using SkillSnap.Api.Caching;
 using SkillSnap.Api.Contracts;
 using SkillSnap.Api.Data;
 using SkillSnap.Api.Models;
@@ -14,24 +15,62 @@ public class ProjectsController : ControllerBase
 {
     private readonly SkillSnapContext _context;
     private readonly PortfolioAccessService _access;
+    private readonly PortfolioCacheService _cache;
 
-    public ProjectsController(SkillSnapContext context, PortfolioAccessService access)
+    public ProjectsController(SkillSnapContext context, PortfolioAccessService access, PortfolioCacheService cache)
     {
         _context = context;
         _access = access;
+        _cache = cache;
     }
 
     [HttpGet]
     [AllowAnonymous]
     [ProducesResponseType(typeof(IReadOnlyList<ProjectResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<ProjectResponse>>> GetProjects(CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IReadOnlyList<ProjectResponse>>> GetProjects(
+        [FromQuery] int? portfolioUserId,
+        CancellationToken cancellationToken)
     {
-        List<Project> projects = await _context.Projects
-            .AsNoTracking()
-            .OrderBy(project => project.Id)
-            .ToListAsync(cancellationToken);
+        if (portfolioUserId is <= 0)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid portfolio user id",
+                Detail = "Portfolio user id must be greater than 0.",
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
 
-        return Ok(projects.Select(PortfolioMapper.ToResponse).ToList());
+        string cacheKey = portfolioUserId is int profileId
+            ? PortfolioCacheKeys.ProjectsForPortfolio(profileId)
+            : PortfolioCacheKeys.ProjectsAll;
+
+        List<ProjectResponse> projects = await _cache.GetOrCreateAsync(
+            cacheKey,
+            async () =>
+            {
+                IQueryable<Project> query = _context.Projects.AsNoTracking();
+                if (portfolioUserId is int filterId)
+                {
+                    query = query.Where(project => project.PortfolioUserId == filterId);
+                }
+
+                return await query
+                    .OrderBy(project => project.Id)
+                    .Select(project => new ProjectResponse
+                    {
+                        Id = project.Id,
+                        Title = project.Title,
+                        Description = project.Description,
+                        ImageUrl = project.ImageUrl,
+                        PortfolioUserId = project.PortfolioUserId
+                    })
+                    .ToListAsync(cancellationToken);
+            },
+            HttpContext) ?? [];
+
+        return Ok(projects);
     }
 
     [HttpGet("{id:int}")]
@@ -51,15 +90,27 @@ public class ProjectsController : ControllerBase
             });
         }
 
-        Project? project = await _context.Projects
-            .AsNoTracking()
-            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        ProjectResponse? project = await _cache.GetOrCreateAsync(
+            PortfolioCacheKeys.ProjectById(id),
+            async () => await _context.Projects
+                .AsNoTracking()
+                .Where(item => item.Id == id)
+                .Select(item => new ProjectResponse
+                {
+                    Id = item.Id,
+                    Title = item.Title,
+                    Description = item.Description,
+                    ImageUrl = item.ImageUrl,
+                    PortfolioUserId = item.PortfolioUserId
+                })
+                .FirstOrDefaultAsync(cancellationToken),
+            HttpContext);
         if (project is null)
         {
             return NotFound();
         }
 
-        return Ok(PortfolioMapper.ToResponse(project));
+        return Ok(project);
     }
 
     [HttpPost]
@@ -83,9 +134,11 @@ public class ProjectsController : ControllerBase
         }
 
         string title = request.Title.Trim();
-        bool duplicateTitle = await _context.Projects.AnyAsync(
-            project => project.PortfolioUserId == access.PortfolioUserId && project.Title == title,
-            cancellationToken);
+        bool duplicateTitle = await _context.Projects
+            .AsNoTracking()
+            .AnyAsync(
+                project => project.PortfolioUserId == access.PortfolioUserId && project.Title == title,
+                cancellationToken);
 
         if (duplicateTitle)
         {
@@ -107,6 +160,7 @@ public class ProjectsController : ControllerBase
 
         _context.Projects.Add(project);
         await _context.SaveChangesAsync(cancellationToken);
+        _cache.InvalidatePublicPortfolioData();
 
         ProjectResponse response = PortfolioMapper.ToResponse(project);
         return Created($"/api/projects/{project.Id}", response);
@@ -141,9 +195,11 @@ public class ProjectsController : ControllerBase
         }
 
         string title = request.Title.Trim();
-        bool duplicateTitle = await _context.Projects.AnyAsync(
-            item => item.PortfolioUserId == project.PortfolioUserId && item.Title == title && item.Id != project.Id,
-            cancellationToken);
+        bool duplicateTitle = await _context.Projects
+            .AsNoTracking()
+            .AnyAsync(
+                item => item.PortfolioUserId == project.PortfolioUserId && item.Title == title && item.Id != project.Id,
+                cancellationToken);
         if (duplicateTitle)
         {
             return Conflict(new ProblemDetails
@@ -158,6 +214,7 @@ public class ProjectsController : ControllerBase
         project.Description = request.Description.Trim();
         project.ImageUrl = request.ImageUrl.Trim();
         await _context.SaveChangesAsync(cancellationToken);
+        _cache.InvalidatePublicPortfolioData();
 
         return Ok(PortfolioMapper.ToResponse(project));
     }
@@ -187,6 +244,7 @@ public class ProjectsController : ControllerBase
 
         _context.Projects.Remove(project);
         await _context.SaveChangesAsync(cancellationToken);
+        _cache.InvalidatePublicPortfolioData();
         return NoContent();
     }
 }

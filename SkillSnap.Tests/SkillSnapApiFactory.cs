@@ -17,6 +17,12 @@ internal sealed class SkillSnapApiFactory : WebApplicationFactory<Program>
     private readonly string _databasePath = Path.Combine(
         Path.GetTempPath(),
         $"skillsnap-api-tests-{Guid.NewGuid():N}.db");
+    private readonly int _portfolioCacheSeconds;
+
+    public SkillSnapApiFactory(int portfolioCacheSeconds = 30)
+    {
+        _portfolioCacheSeconds = portfolioCacheSeconds;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -27,6 +33,7 @@ internal sealed class SkillSnapApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Audience", TestAudience);
         builder.UseSetting("Jwt:ExpiresMinutes", "60");
         builder.UseSetting("AdminBootstrap:Key", TestBootstrapKey);
+        builder.UseSetting("Cache:PortfolioSeconds", _portfolioCacheSeconds.ToString());
     }
 
     public async Task SeedAsync()

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillSnap.Api.Auth;
+using SkillSnap.Api.Caching;
 using SkillSnap.Api.Contracts;
 using SkillSnap.Api.Data;
 using SkillSnap.Api.Models;
@@ -15,24 +16,81 @@ public class SkillsController : ControllerBase
 {
     private readonly SkillSnapContext _context;
     private readonly PortfolioAccessService _access;
+    private readonly PortfolioCacheService _cache;
 
-    public SkillsController(SkillSnapContext context, PortfolioAccessService access)
+    public SkillsController(SkillSnapContext context, PortfolioAccessService access, PortfolioCacheService cache)
     {
         _context = context;
         _access = access;
+        _cache = cache;
     }
 
     [HttpGet]
     [AllowAnonymous]
     [ProducesResponseType(typeof(IReadOnlyList<SkillResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<SkillResponse>>> GetSkills(CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IReadOnlyList<SkillResponse>>> GetSkills(
+        [FromQuery] int? portfolioUserId,
+        [FromQuery] string? level,
+        CancellationToken cancellationToken)
     {
-        List<Skill> skills = await _context.Skills
-            .AsNoTracking()
-            .OrderBy(skill => skill.Id)
-            .ToListAsync(cancellationToken);
+        if (portfolioUserId is <= 0)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid portfolio user id",
+                Detail = "Portfolio user id must be greater than 0.",
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
 
-        return Ok(skills.Select(PortfolioMapper.ToResponse).ToList());
+        string? normalizedLevel = null;
+        if (!string.IsNullOrWhiteSpace(level))
+        {
+            if (!SkillLevels.TryNormalize(level, out normalizedLevel))
+            {
+                return BadRequest(new ProblemDetails
+                {
+                    Title = "Invalid skill level",
+                    Detail = "Level must be Beginner, Intermediate, Advanced, or Expert.",
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
+        }
+
+        string cacheKey = portfolioUserId is null && normalizedLevel is null
+            ? PortfolioCacheKeys.SkillsAll
+            : PortfolioCacheKeys.SkillsForPortfolio(portfolioUserId, normalizedLevel);
+
+        List<SkillResponse> skills = await _cache.GetOrCreateAsync(
+            cacheKey,
+            async () =>
+            {
+                IQueryable<Skill> query = _context.Skills.AsNoTracking();
+                if (portfolioUserId is int filterId)
+                {
+                    query = query.Where(skill => skill.PortfolioUserId == filterId);
+                }
+
+                if (normalizedLevel is not null)
+                {
+                    query = query.Where(skill => skill.Level == normalizedLevel);
+                }
+
+                return await query
+                    .OrderBy(skill => skill.Id)
+                    .Select(skill => new SkillResponse
+                    {
+                        Id = skill.Id,
+                        Name = skill.Name,
+                        Level = skill.Level,
+                        PortfolioUserId = skill.PortfolioUserId
+                    })
+                    .ToListAsync(cancellationToken);
+            },
+            HttpContext) ?? [];
+
+        return Ok(skills);
     }
 
     [HttpGet("{id:int}")]
@@ -52,15 +110,26 @@ public class SkillsController : ControllerBase
             });
         }
 
-        Skill? skill = await _context.Skills
-            .AsNoTracking()
-            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        SkillResponse? skill = await _cache.GetOrCreateAsync(
+            PortfolioCacheKeys.SkillById(id),
+            async () => await _context.Skills
+                .AsNoTracking()
+                .Where(item => item.Id == id)
+                .Select(item => new SkillResponse
+                {
+                    Id = item.Id,
+                    Name = item.Name,
+                    Level = item.Level,
+                    PortfolioUserId = item.PortfolioUserId
+                })
+                .FirstOrDefaultAsync(cancellationToken),
+            HttpContext);
         if (skill is null)
         {
             return NotFound();
         }
 
-        return Ok(PortfolioMapper.ToResponse(skill));
+        return Ok(skill);
     }
 
     [HttpPost]
@@ -90,9 +159,11 @@ public class SkillsController : ControllerBase
         }
 
         string name = request.Name.Trim();
-        bool duplicateName = await _context.Skills.AnyAsync(
-            skill => skill.PortfolioUserId == access.PortfolioUserId && skill.Name == name,
-            cancellationToken);
+        bool duplicateName = await _context.Skills
+            .AsNoTracking()
+            .AnyAsync(
+                skill => skill.PortfolioUserId == access.PortfolioUserId && skill.Name == name,
+                cancellationToken);
 
         if (duplicateName)
         {
@@ -113,6 +184,7 @@ public class SkillsController : ControllerBase
 
         _context.Skills.Add(skill);
         await _context.SaveChangesAsync(cancellationToken);
+        _cache.InvalidatePublicPortfolioData();
 
         SkillResponse response = PortfolioMapper.ToResponse(skill);
         return Created($"/api/skills/{skill.Id}", response);
@@ -153,9 +225,11 @@ public class SkillsController : ControllerBase
         }
 
         string name = request.Name.Trim();
-        bool duplicateName = await _context.Skills.AnyAsync(
-            item => item.PortfolioUserId == skill.PortfolioUserId && item.Name == name && item.Id != skill.Id,
-            cancellationToken);
+        bool duplicateName = await _context.Skills
+            .AsNoTracking()
+            .AnyAsync(
+                item => item.PortfolioUserId == skill.PortfolioUserId && item.Name == name && item.Id != skill.Id,
+                cancellationToken);
         if (duplicateName)
         {
             return Conflict(new ProblemDetails
@@ -169,6 +243,7 @@ public class SkillsController : ControllerBase
         skill.Name = name;
         skill.Level = level;
         await _context.SaveChangesAsync(cancellationToken);
+        _cache.InvalidatePublicPortfolioData();
 
         return Ok(PortfolioMapper.ToResponse(skill));
     }
@@ -198,6 +273,7 @@ public class SkillsController : ControllerBase
 
         _context.Skills.Remove(skill);
         await _context.SaveChangesAsync(cancellationToken);
+        _cache.InvalidatePublicPortfolioData();
         return NoContent();
     }
 }
