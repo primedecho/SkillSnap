@@ -1,0 +1,7 @@
+SkillSnap uses a separated architecture. The Blazor WebAssembly client runs in the browser on port 7211 for HTTPS. The ASP.NET Core Web API runs on port 7210 for HTTPS. The API stores data in a local SQLite database through Entity Framework Core.
+
+The main models are PortfolioUser, Project, Skill, and ApplicationUser. One portfolio user has many projects and many skills. Each registered account owns one portfolio profile. SkillSnapContext includes the Identity tables and the portfolio tables. Migrations create the schema, and the API applies those migrations on startup.
+
+The client calls REST endpoints with a named HttpClient. Public GET endpoints return profile, project, and skill data. Authenticated POST, PUT, and DELETE endpoints create or change that data. CORS allows the Blazor client origins, including the Authorization header.
+
+Reusable Blazor components render the profile card, project list, and skill tags. Those components receive a profile id and load shared portfolio data. The manage page reuses the same components with editing enabled. After a successful write, the client reloads the owning profile so the displayed data matches the API and SQLite.

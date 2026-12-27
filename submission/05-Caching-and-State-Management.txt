@@ -1,0 +1,7 @@
+SkillSnap caches public GET responses as DTOs in memory for 30 seconds. Cache keys are separate for unfiltered lists, filtered lists, individual records, and profiles. A cache hit returns the stored DTO and does not query SQLite. A miss loads from the database and stores the DTO. Writes and seed invalidate the public cache so later reads reload saved data. Authentication endpoints are not cached, and tokens are not stored in the cache.
+
+The API records request duration, database query count, and cache state on each response. In the recorded benchmark, warmup and measured public reads executed 700 database commands before the change and 7 commands after caching and query changes. Repeated public reads then executed 0 database commands while the cache entry was valid. Those measurements are local sequential samples.
+
+On the client, UserSessionService keeps the signed-in user id, portfolio id, roles, selected project, and in-memory editing state. PortfolioStateService shares the latest profile DTO, including nested projects and skills. Components reuse that shared data instead of issuing separate list requests. After shared state was added, the first visit to the public portfolio used one profile request instead of three, and opening manage used one profile request instead of four.
+
+Logout, a rejected session, or login as a different account clears the stored JWT, editing state, and in-memory portfolio cache. The API and SQLite remain the durable source of truth.

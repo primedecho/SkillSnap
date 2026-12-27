@@ -1,0 +1,7 @@
+SkillSnap is a full-stack portfolio application. Visitors can open a public developer portfolio and review a profile, skills, and projects. Registered users can create an account, sign in, and manage their own portfolio. Administrators can manage other portfolios and seed fictional sample data in Development.
+
+The application has two running parts. SkillSnap.Api is an ASP.NET Core Web API that stores portfolio data in SQLite through Entity Framework Core. SkillSnap.Client is a standalone Blazor WebAssembly app that loads the public portfolio from the API and provides login, registration, and a protected management page.
+
+Public reads stay anonymous and can be served from a short-duration memory cache. Creating or changing portfolio content requires a JWT. The API checks the caller's role and portfolio ownership before saving a change. The Blazor client can restore a valid session after a browser refresh, and logout clears that session.
+
+The public repository is https://github.com/primedecho/SkillSnap.

@@ -1,0 +1,7 @@
+SkillSnap is a local educational application. The API and client run on localhost. CORS is configured for the local Blazor development origins. Data is stored in a local SQLite file that is created at runtime and is not committed.
+
+Authentication uses locally issued JWTs. The access token is stored in browser local storage, which any script on the same origin can read. The app does not issue refresh tokens. Client route protection does not replace API authorization. The development administrator bootstrap endpoint and seed endpoint are classroom tools for the Development environment.
+
+The public cache is in-memory and process-local. Public cache entries and client shared portfolio state last 30 seconds unless a write forces a refresh. Benchmark results are sequential local HTTPS samples and do not measure concurrent production load.
+
+Future improvements include a production identity provider, Secure HttpOnly cookies, refresh-token rotation, hosting outside localhost, a server database, a distributed cache if the API is scaled out, email confirmation, image upload, a public portfolio URL for each user, rate limiting on login, and continuous integration for tests and Release builds.

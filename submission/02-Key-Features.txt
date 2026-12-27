@@ -1,0 +1,9 @@
+SkillSnap includes a public portfolio page that shows a featured profile, skill tags, and project cards loaded from the API. The page is read-only and does not require an account.
+
+Users can register, log in, and log out. A successful login stores a short-lived JWT session. Refreshing the browser restores a valid session. An expired or invalid stored token is cleared, and the protected manage page redirects to login.
+
+Signed-in users can update their profile and create, edit, or delete their own projects and skills. Delete actions ask for confirmation. Ordinary users cannot change another user's portfolio by editing identifiers. Administrators can manage another portfolio and can seed sample data in Development.
+
+The interface shows loading, empty, validation, success, and error states. It works on desktop and mobile layouts, includes a skip link, and uses local placeholder images for demonstration data.
+
+Public API reads are cached for a short time. After a write, the cache is invalidated so later reads reload the saved data.

@@ -1,0 +1,7 @@
+SkillSnap authenticates users with ASP.NET Core Identity and JWT bearer tokens. Registration creates a User account, a linked portfolio profile, and a JWT. Login checks the password through Identity and returns a JWT when the credentials are valid. Passwords must be at least 8 characters and include uppercase, lowercase, a digit, and a non-alphanumeric character. After five failed attempts, the account is locked for five minutes.
+
+Tokens are signed with HMAC-SHA256. Validation requires the configured issuer, audience, signature, and lifetime. The default lifetime is 60 minutes. The signing key is stored outside source control in User Secrets or an environment variable. The API refuses to start if the key is missing or shorter than 32 characters.
+
+The client stores the short-lived session in local storage and attaches the bearer token only to SkillSnap API requests. Public reads remain anonymous. Writes require a valid token. Ordinary users can modify only their own portfolio. Administrators can modify another portfolio. The API performs those ownership checks on every write. Client route protection and hidden forms are only user-interface controls.
+
+Known limits remain. Locally issued JWTs and local-storage tokens are classroom choices. The app does not issue refresh tokens. A production deployment should use a stronger session design, such as a production identity provider and Secure HttpOnly cookies.
