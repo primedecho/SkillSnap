@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. This initial stage creates the solution, API, Blazor WebAssembly client, and NUnit test project. Application functionality is not implemented yet.
+SkillSnap is a full-stack portfolio application. Activity 1 adds portfolio data models, SQLite persistence through Entity Framework Core, the `InitialCreate` migration, and a development-only seed endpoint.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API and Blazor client run independently. Controllers are enabled, OpenAPI is generated, and Swagger UI is available in Development. Shared models, persistence, authentication, and client-to-API integration are not added yet.
+The solution builds. The API and Blazor client run independently. Controllers are enabled, OpenAPI is generated, and Swagger UI is available in Development. On startup the API applies the `InitialCreate` migration to a local SQLite database. `POST /api/seed` inserts fictional sample profiles, projects, and skills in Development only. Portfolio CRUD endpoints, authentication, and client-to-API integration are not added yet.
 
 ## Technologies
 
@@ -15,6 +15,7 @@ The solution builds. The API and Blazor client run independently. Controllers ar
 | Runtime | .NET 11 (`global.json` pins SDK 11.0.101) |
 | API | ASP.NET Core Web API with controllers |
 | Client | Standalone Blazor WebAssembly |
+| Persistence | Entity Framework Core with SQLite |
 | API documentation | `Microsoft.AspNetCore.OpenApi` and Swagger UI |
 | Tests | NUnit |
 
@@ -24,7 +25,9 @@ The solution builds. The API and Blazor client run independently. Controllers ar
 SkillSnap/
 ├── SkillSnap.sln
 ├── SkillSnap.Api/                 ASP.NET Core Web API
-│   ├── Controllers/               Template weather controller
+│   ├── Controllers/               Seed controller and template weather controller
+│   ├── Data/                      SkillSnapContext, seeder, migrations
+│   ├── Models/                    PortfolioUser, Project, Skill
 │   ├── Properties/
 │   ├── Program.cs
 │   └── appsettings*.json
@@ -35,10 +38,12 @@ SkillSnap/
 │   ├── wwwroot/
 │   └── Program.cs
 ├── SkillSnap.Tests/               NUnit test project
-├── docs/                          Design notes and stage documentation
+├── docs/
+│   └── 01-Database-and-Models.md  Activity 1 models, schema, and seeding
 ├── benchmarks/                    Performance measurements
 ├── submission/                    Course submission artifacts
 ├── global.json
+├── dotnet-tools.json
 ├── .gitignore
 └── README.md
 ```
@@ -54,6 +59,15 @@ dotnet restore SkillSnap.sln
 dotnet build SkillSnap.sln
 ```
 
+## Database
+
+```powershell
+dotnet tool restore
+dotnet ef database update --project SkillSnap.Api --startup-project SkillSnap.Api
+```
+
+The first API run creates `SkillSnap.Api/App_Data/skillsnap.db` and applies migrations. That database file is local and is not committed.
+
 ## Run the API
 
 ```powershell
@@ -65,8 +79,9 @@ Local API URLs:
 - API: [http://localhost:5210](http://localhost:5210)
 - OpenAPI document: [http://localhost:5210/openapi/v1.json](http://localhost:5210/openapi/v1.json)
 - Swagger UI: [http://localhost:5210/swagger](http://localhost:5210/swagger)
+- Seed sample data: `POST` [http://localhost:5210/api/seed](http://localhost:5210/api/seed)
 
-OpenAPI and Swagger UI are enabled in the Development environment for local testing.
+OpenAPI, Swagger UI, and the seed endpoint are enabled in the Development environment for local testing.
 
 ## Run the Client
 
@@ -87,6 +102,10 @@ The API and client use separate processes and ports so each application can be s
 ```powershell
 dotnet test SkillSnap.sln
 ```
+
+## Documentation
+
+- [Activity 1: Data Models and Database Foundation](docs/01-Database-and-Models.md)
 
 ## Version control
 

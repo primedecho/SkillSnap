@@ -1,0 +1,38 @@
+using Microsoft.AspNetCore.Mvc;
+using SkillSnap.Api.Data;
+
+namespace SkillSnap.Api.Controllers;
+
+/// <summary>
+/// Development-only endpoint that inserts fictional sample portfolio data.
+/// </summary>
+[ApiController]
+[Route("api/seed")]
+public class SeedController : ControllerBase
+{
+    private readonly SkillSnapContext _context;
+    private readonly IHostEnvironment _environment;
+
+    public SeedController(SkillSnapContext context, IHostEnvironment environment)
+    {
+        _context = context;
+        _environment = environment;
+    }
+
+    /// <summary>
+    /// Seeds sample profiles, projects, and skills. Existing records are left unchanged.
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(SeedResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult<SeedResult> Seed()
+    {
+        if (!_environment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
+        SeedResult result = DatabaseSeeder.Seed(_context);
+        return Ok(result);
+    }
+}
