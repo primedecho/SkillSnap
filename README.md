@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration.
+SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration. Activity 3 adds Identity, JWT authentication, and portfolio authorization.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API exposes profiles, projects, and skills. The Blazor client loads that data through `ProfileService`, `ProjectService`, and `SkillService`. New projects and skills can be added from the portfolio page and are stored in SQLite. CORS allows the Blazor client development origins. Authentication is not added yet.
+The solution builds. The API exposes profiles, projects, and skills. Public reads stay anonymous. Creating or changing portfolio content requires a JWT. The Blazor client still loads public data through `ProfileService`, `ProjectService`, and `SkillService`. Client login screens are not part of this stage, so the current add forms cannot write to the API until the client sends a bearer token. CORS allows the Blazor client development origins.
 
 ## Technologies
 
@@ -14,6 +14,7 @@ The solution builds. The API exposes profiles, projects, and skills. The Blazor 
 | --- | --- |
 | Runtime | .NET 11 (`global.json` pins SDK 11.0.101) |
 | API | ASP.NET Core Web API with controllers |
+| Authentication | ASP.NET Core Identity and JWT bearer tokens |
 | Client | Standalone Blazor WebAssembly |
 | Persistence | Entity Framework Core with SQLite |
 | API documentation | `Microsoft.AspNetCore.OpenApi` and Swagger UI |
@@ -25,10 +26,11 @@ The solution builds. The API exposes profiles, projects, and skills. The Blazor 
 SkillSnap/
 ├── SkillSnap.sln
 ├── SkillSnap.Api/                 ASP.NET Core Web API
-│   ├── Controllers/               Projects, skills, profiles, and seed
+│   ├── Auth/                      JWT, roles, and ownership checks
+│   ├── Controllers/               Auth, projects, skills, profiles, and seed
 │   ├── Contracts/                 Request and response DTOs
 │   ├── Data/                      SkillSnapContext, seeder, migrations
-│   ├── Models/                    PortfolioUser, Project, Skill
+│   ├── Models/                    ApplicationUser, PortfolioUser, Project, Skill
 │   ├── Validation/                URL and skill-level validators
 │   ├── Properties/
 │   ├── Program.cs
@@ -48,7 +50,8 @@ SkillSnap/
 │   ├── 01-Database-and-Models.md
 │   ├── 02-Blazor-Components.md
 │   ├── 03-API-Endpoints.md
-│   └── 04-Full-Stack-Integration.md
+│   ├── 04-Full-Stack-Integration.md
+│   └── 05-Authentication-and-Authorization.md
 ├── benchmarks/                    Performance measurements
 ├── submission/                    Course submission artifacts
 ├── global.json
@@ -77,23 +80,37 @@ dotnet ef database update --project SkillSnap.Api --startup-project SkillSnap.Ap
 
 The first API run creates `SkillSnap.Api/App_Data/skillsnap.db` and applies migrations. That database file is local and is not committed.
 
+## Secrets
+
+JWT signing keys and the development administrator bootstrap key must stay out of source control:
+
+```powershell
+dotnet user-secrets init --project SkillSnap.Api
+dotnet user-secrets set "Jwt:Key" "<at-least-32-character-secret>" --project SkillSnap.Api
+dotnet user-secrets set "AdminBootstrap:Key" "<development-bootstrap-key>" --project SkillSnap.Api
+```
+
+The `Jwt__Key` and `AdminBootstrap__Key` environment variables can supply the same values.
+
 ## Run the API
 
 ```powershell
-dotnet run --project SkillSnap.Api --launch-profile http
+dotnet run --project SkillSnap.Api --launch-profile https
 ```
 
 Local API URLs:
 
-- API: [http://localhost:5210](http://localhost:5210)
-- OpenAPI document: [http://localhost:5210/openapi/v1.json](http://localhost:5210/openapi/v1.json)
-- Swagger UI: [http://localhost:5210/swagger](http://localhost:5210/swagger)
-- Seed sample data: `POST` [http://localhost:5210/api/seed](http://localhost:5210/api/seed)
-- Projects: [http://localhost:5210/api/projects](http://localhost:5210/api/projects)
-- Skills: [http://localhost:5210/api/skills](http://localhost:5210/api/skills)
-- Profile: [http://localhost:5210/api/profiles/1](http://localhost:5210/api/profiles/1)
+- HTTPS API: [https://localhost:7210](https://localhost:7210)
+- HTTP API: [http://localhost:5210](http://localhost:5210)
+- OpenAPI document: [https://localhost:7210/openapi/v1.json](https://localhost:7210/openapi/v1.json)
+- Swagger UI: [https://localhost:7210/swagger](https://localhost:7210/swagger)
+- Register: `POST` [https://localhost:7210/api/auth/register](https://localhost:7210/api/auth/register)
+- Login: `POST` [https://localhost:7210/api/auth/login](https://localhost:7210/api/auth/login)
+- Projects: [https://localhost:7210/api/projects](https://localhost:7210/api/projects)
+- Skills: [https://localhost:7210/api/skills](https://localhost:7210/api/skills)
+- Profile: [https://localhost:7210/api/profiles/1](https://localhost:7210/api/profiles/1)
 
-OpenAPI, Swagger UI, and the seed endpoint are enabled in the Development environment for local testing.
+OpenAPI and Swagger UI are enabled in the Development environment. `POST /api/seed` is Development-only and requires an administrator token. Locally issued JWTs are for education, not a production identity provider.
 
 ## Run the Client
 
@@ -122,6 +139,7 @@ dotnet test SkillSnap.sln
 - [Activity 2: Blazor Layout and Reusable Components](docs/02-Blazor-Components.md)
 - [Activity 2: REST API Endpoints and CORS](docs/03-API-Endpoints.md)
 - [Activity 2: Full-Stack Integration](docs/04-Full-Stack-Integration.md)
+- [Activity 3: Authentication and Authorization](docs/05-Authentication-and-Authorization.md)
 
 ## Version control
 

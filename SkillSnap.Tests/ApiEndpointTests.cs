@@ -7,10 +7,7 @@ namespace SkillSnap.Tests;
 
 public class ApiEndpointTests
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = AuthTestClient.JsonOptions;
 
     [Test]
     public async Task GetProjects_ReturnsSeededProjects()
@@ -35,13 +32,15 @@ public class ApiEndpointTests
         await using SkillSnapApiFactory factory = new();
         await factory.SeedAsync();
         using HttpClient client = factory.CreateClient();
+        AuthResponse owner = await AuthTestClient.RegisterAsync(client, "maya.owner@skillsnap.test", "Maya Owner");
+        AuthTestClient.UseBearer(client, owner.Token);
 
         HttpResponseMessage created = await client.PostAsJsonAsync("/api/projects", new CreateProjectRequest
         {
             Title = "Northwind Atlas",
             Description = "A documentation site that turns API notes into searchable guides.",
             ImageUrl = "https://example.com/images/northwind-atlas.png",
-            PortfolioUserId = 1
+            PortfolioUserId = owner.PortfolioUserId!.Value
         });
 
         ProjectResponse? project = await created.Content.ReadFromJsonAsync<ProjectResponse>(JsonOptions);
@@ -49,6 +48,7 @@ public class ApiEndpointTests
         Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created));
         Assert.That(project, Is.Not.Null);
         Assert.That(project!.Title, Is.EqualTo("Northwind Atlas"));
+        Assert.That(project.PortfolioUserId, Is.EqualTo(owner.PortfolioUserId));
         Assert.That(created.Headers.Location?.ToString(), Does.Contain($"/api/projects/{project.Id}"));
 
         HttpResponseMessage unsafeUrl = await client.PostAsJsonAsync("/api/projects", new CreateProjectRequest
@@ -56,7 +56,7 @@ public class ApiEndpointTests
             Title = "Unsafe Link",
             Description = "This project should be rejected because the image URL is unsafe.",
             ImageUrl = "javascript:alert(1)",
-            PortfolioUserId = 1
+            PortfolioUserId = owner.PortfolioUserId!.Value
         });
 
         Assert.That(unsafeUrl.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -69,7 +69,7 @@ public class ApiEndpointTests
             PortfolioUserId = 999
         });
 
-        Assert.That(missingUser.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        Assert.That(missingUser.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
     }
 
     [Test]
@@ -94,12 +94,14 @@ public class ApiEndpointTests
         await using SkillSnapApiFactory factory = new();
         await factory.SeedAsync();
         using HttpClient client = factory.CreateClient();
+        AuthResponse owner = await AuthTestClient.RegisterAsync(client, "skill.owner@skillsnap.test", "Skill Owner");
+        AuthTestClient.UseBearer(client, owner.Token);
 
         HttpResponseMessage created = await client.PostAsJsonAsync("/api/skills", new CreateSkillRequest
         {
             Name = "ASP.NET Core",
             Level = "advanced",
-            PortfolioUserId = 1
+            PortfolioUserId = owner.PortfolioUserId!.Value
         });
 
         SkillResponse? skill = await created.Content.ReadFromJsonAsync<SkillResponse>(JsonOptions);
@@ -113,7 +115,7 @@ public class ApiEndpointTests
         {
             Name = "Kubernetes",
             Level = "Wizard",
-            PortfolioUserId = 1
+            PortfolioUserId = owner.PortfolioUserId!.Value
         });
 
         Assert.That(invalidLevel.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));

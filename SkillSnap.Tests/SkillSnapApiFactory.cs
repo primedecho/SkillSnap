@@ -9,6 +9,11 @@ namespace SkillSnap.Tests;
 
 internal sealed class SkillSnapApiFactory : WebApplicationFactory<Program>
 {
+    public const string TestJwtKey = "SkillSnap-Test-Jwt-Signing-Key-32chars";
+    public const string TestBootstrapKey = "SkillSnap-Test-Bootstrap-Key";
+    public const string TestIssuer = "SkillSnap";
+    public const string TestAudience = "SkillSnap.Client";
+
     private readonly string _databasePath = Path.Combine(
         Path.GetTempPath(),
         $"skillsnap-api-tests-{Guid.NewGuid():N}.db");
@@ -17,6 +22,11 @@ internal sealed class SkillSnapApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:SkillSnap", $"Data Source={_databasePath}");
+        builder.UseSetting("Jwt:Key", TestJwtKey);
+        builder.UseSetting("Jwt:Issuer", TestIssuer);
+        builder.UseSetting("Jwt:Audience", TestAudience);
+        builder.UseSetting("Jwt:ExpiresMinutes", "60");
+        builder.UseSetting("AdminBootstrap:Key", TestBootstrapKey);
     }
 
     public async Task SeedAsync()

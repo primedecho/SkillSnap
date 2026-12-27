@@ -23,6 +23,10 @@ public class PortfolioUser
     [Url]
     public string ProfileImageUrl { get; set; } = string.Empty;
 
+    public string? ApplicationUserId { get; set; }
+
+    public ApplicationUser? ApplicationUser { get; set; }
+
     public ICollection<Project> Projects { get; set; } = new List<Project>();
 
     public ICollection<Skill> Skills { get; set; } = new List<Skill>();

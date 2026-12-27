@@ -22,12 +22,15 @@ public sealed class DevelopmentOnlyControllerConvention : IApplicationModelConve
             return;
         }
 
-        ControllerModel? seedController = application.Controllers
-            .FirstOrDefault(controller => controller.ControllerType == typeof(SeedController));
-
-        if (seedController is not null)
+        foreach (Type controllerType in new[] { typeof(SeedController), typeof(DevAdminController) })
         {
-            application.Controllers.Remove(seedController);
+            ControllerModel? controller = application.Controllers
+                .FirstOrDefault(candidate => candidate.ControllerType == controllerType);
+
+            if (controller is not null)
+            {
+                application.Controllers.Remove(controller);
+            }
         }
     }
 }

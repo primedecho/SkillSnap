@@ -20,6 +20,8 @@ public class DatabaseFoundationTests
         Assert.That(tables, Does.Contain("PortfolioUsers"));
         Assert.That(tables, Does.Contain("Projects"));
         Assert.That(tables, Does.Contain("Skills"));
+        Assert.That(tables, Does.Contain("AspNetUsers"));
+        Assert.That(tables, Does.Contain("AspNetRoles"));
 
         string[] projectForeignKeys = QueryStrings(
             connection,

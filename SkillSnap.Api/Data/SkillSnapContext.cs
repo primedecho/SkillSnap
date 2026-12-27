@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SkillSnap.Api.Models;
 
 namespace SkillSnap.Api.Data;
 
-public class SkillSnapContext : DbContext
+public class SkillSnapContext : IdentityDbContext<ApplicationUser>
 {
     public SkillSnapContext(DbContextOptions<SkillSnapContext> options)
         : base(options)
@@ -18,6 +19,8 @@ public class SkillSnapContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<PortfolioUser>(entity =>
         {
             entity.ToTable("PortfolioUsers", table =>
@@ -29,7 +32,9 @@ public class SkillSnapContext : DbContext
             entity.Property(user => user.Name).IsRequired().HasMaxLength(100);
             entity.Property(user => user.Bio).IsRequired().HasMaxLength(1000);
             entity.Property(user => user.ProfileImageUrl).IsRequired().HasMaxLength(500);
+            entity.Property(user => user.ApplicationUserId).HasMaxLength(450);
             entity.HasIndex(user => user.Name).IsUnique();
+            entity.HasIndex(user => user.ApplicationUserId).IsUnique();
 
             entity.HasMany(user => user.Projects)
                 .WithOne(project => project.PortfolioUser)
@@ -40,6 +45,14 @@ public class SkillSnapContext : DbContext
                 .WithOne(skill => skill.PortfolioUser)
                 .HasForeignKey(skill => skill.PortfolioUserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ApplicationUser>(entity =>
+        {
+            entity.HasOne(user => user.PortfolioUser)
+                .WithOne(profile => profile.ApplicationUser)
+                .HasForeignKey<ApplicationUser>(user => user.PortfolioUserId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Project>(entity =>
