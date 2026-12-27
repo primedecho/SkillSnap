@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Atlas Maps preview">
+  <rect width="640" height="320" fill="#e7f3ea"/>
+  <rect x="40" y="36" width="560" height="248" rx="18" fill="#ffffff"/>
+  <path d="M90 230c40-70 90-110 150-120 70-12 120 20 170 8 50-12 90-50 140-42" fill="none" stroke="#1d6f8f" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="150" cy="188" r="12" fill="#0f6b3c"/>
+  <circle cx="310" cy="132" r="12" fill="#0f5c8c"/>
+  <circle cx="470" cy="118" r="12" fill="#8a4b08"/>
+  <rect x="90" y="68" width="140" height="16" rx="6" fill="#0f5c8c"/>
+</svg>

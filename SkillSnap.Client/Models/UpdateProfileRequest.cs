@@ -16,5 +16,6 @@ public sealed class UpdateProfileRequest
     [Required]
     [StringLength(500)]
     [SafeHttpUrl]
+    [Display(Name = "Profile image URL")]
     public string ProfileImageUrl { get; set; } = string.Empty;
 }

@@ -4,19 +4,19 @@
     align-items: center;
     gap: 1.25rem;
     padding: 1.5rem;
-    border: 1px solid #d9e2ec;
+    border: 1px solid #d5dee8;
     border-radius: 16px;
     background: #ffffff;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 10px 30px rgba(18, 38, 58, 0.08);
 }
 
-.profile-image {
-    width: 8.5rem;
-    height: 8.5rem;
+.profile-card ::deep .profile-image {
+    width: 8.75rem;
+    height: 8.75rem;
     border-radius: 50%;
     object-fit: cover;
-    border: 4px solid #e8eef6;
-    background: #e8eef6;
+    border: 4px solid #e7f2f8;
+    background: #e7f2f8;
 }
 
 .profile-copy {
@@ -24,35 +24,21 @@
 }
 
 .profile-copy h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.6rem;
-    color: #102a43;
+    margin: 0.15rem 0 0.5rem;
+    font-size: 1.7rem;
+    color: #12263a;
 }
 
 .profile-copy p {
     margin: 0;
-    color: #486581;
-    line-height: 1.6;
-}
-
-.status-message {
-    margin: 0;
-    padding: 1rem 1.1rem;
-    border-radius: 12px;
-    background: #ffffff;
-    color: #486581;
-}
-
-.status-message.error {
-    background: #fff1f0;
-    color: #9b1c1c;
+    color: #3e5166;
+    line-height: 1.65;
 }
 
 @media (min-width: 720px) {
     .profile-card {
         flex-direction: row;
         align-items: center;
-        text-align: left;
     }
 
     .profile-copy {

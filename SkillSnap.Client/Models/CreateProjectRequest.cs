@@ -16,6 +16,7 @@ public sealed class CreateProjectRequest
     [Required]
     [StringLength(500)]
     [SafeHttpUrl]
+    [Display(Name = "Image URL")]
     public string ImageUrl { get; set; } = string.Empty;
 
     [Range(1, int.MaxValue)]

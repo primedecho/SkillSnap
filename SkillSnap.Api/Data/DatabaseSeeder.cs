@@ -33,12 +33,19 @@ public static class DatabaseSeeder
                 continue;
             }
 
+            existing.ProfileImageUrl = sample.ProfileImageUrl;
+
             foreach (Project sampleProject in sample.Projects)
             {
-                if (existing.Projects.All(project => project.Title != sampleProject.Title))
+                Project? existingProject = existing.Projects.FirstOrDefault(project => project.Title == sampleProject.Title);
+                if (existingProject is null)
                 {
                     existing.Projects.Add(sampleProject);
                     projectsAdded++;
+                }
+                else
+                {
+                    existingProject.ImageUrl = sampleProject.ImageUrl;
                 }
             }
 
@@ -69,20 +76,20 @@ public static class DatabaseSeeder
         {
             Name = "Maya Chen",
             Bio = "Full-stack engineer who builds accessible Blazor interfaces and ASP.NET Core APIs.",
-            ProfileImageUrl = "http://localhost:5211/images/maya-chen.svg",
+            ProfileImageUrl = "https://localhost:7211/images/maya-chen.svg",
             Projects =
             {
                 new Project
                 {
                     Title = "Harbor Board",
                     Description = "A kanban board for small product teams with keyboard-first workflows.",
-                    ImageUrl = "http://localhost:5211/images/harbor-board.svg"
+                    ImageUrl = "https://localhost:7211/images/harbor-board.svg"
                 },
                 new Project
                 {
                     Title = "Lumen Notes",
                     Description = "A markdown notebook that syncs drafts between desktop and mobile browsers.",
-                    ImageUrl = "http://localhost:5211/images/lumen-notes.svg"
+                    ImageUrl = "https://localhost:7211/images/lumen-notes.svg"
                 }
             },
             Skills =
@@ -97,14 +104,14 @@ public static class DatabaseSeeder
         {
             Name = "Luis Ortega",
             Bio = "Product designer focused on clear information architecture and inclusive visual systems.",
-            ProfileImageUrl = "https://example.com/images/luis-ortega.png",
+            ProfileImageUrl = "https://localhost:7211/images/luis-ortega.svg",
             Projects =
             {
                 new Project
                 {
                     Title = "Atlas Maps",
                     Description = "An interactive campus map with high-contrast routes and screen-reader labels.",
-                    ImageUrl = "https://example.com/images/atlas-maps.png"
+                    ImageUrl = "https://localhost:7211/images/atlas-maps.svg"
                 }
             },
             Skills =
@@ -119,20 +126,20 @@ public static class DatabaseSeeder
         {
             Name = "Aisha Rahman",
             Bio = "Cloud architect who designs reliable APIs, observability, and cost-aware infrastructure.",
-            ProfileImageUrl = "https://example.com/images/aisha-rahman.png",
+            ProfileImageUrl = "https://localhost:7211/images/aisha-rahman.svg",
             Projects =
             {
                 new Project
                 {
                     Title = "Pulse Relay",
                     Description = "A health dashboard that aggregates API latency, error rates, and deploy history.",
-                    ImageUrl = "https://example.com/images/pulse-relay.png"
+                    ImageUrl = "https://localhost:7211/images/pulse-relay.svg"
                 },
                 new Project
                 {
                     Title = "Courier Queue",
                     Description = "A background job viewer for retrying failed notifications with audit history.",
-                    ImageUrl = "https://example.com/images/courier-queue.png"
+                    ImageUrl = "https://localhost:7211/images/courier-queue.svg"
                 }
             },
             Skills =

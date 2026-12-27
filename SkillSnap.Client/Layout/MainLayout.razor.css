@@ -1,82 +1,89 @@
-.page {
-    position: relative;
+.app-shell {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-main {
-    flex: 1;
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #10263a;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(16, 38, 58, 0.18);
 }
 
-.sidebar {
-    background-image: linear-gradient(180deg, #0f2c59 0%, #163e73 70%);
-}
-
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    min-height: 3.5rem;
+.site-header-inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 0.85rem 1.75rem;
+    width: min(100%, 72rem);
+    margin: 0 auto;
+    padding: 0.85rem 1.1rem;
+}
+
+.brand {
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+}
+
+.brand:hover,
+.brand:focus-visible {
+    color: #fff;
+}
+
+.session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
 }
 
 .session-email {
-    color: #486581;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #d5e4f0;
+    font-size: 0.92rem;
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
+.site-main {
+    flex: 1;
+    width: min(100%, 72rem);
+    margin: 0 auto;
+    padding: 1.5rem 1.1rem 2.5rem;
+}
 
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
+.site-footer {
+    border-top: 1px solid #d5dee8;
+    background: #fff;
+    color: #3e5166;
+    padding: 1.1rem;
+}
 
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+.site-footer p {
+    width: min(100%, 72rem);
+    margin: 0 auto;
+    font-size: 0.9rem;
+}
 
-@media (max-width: 640.98px) {
-    .top-row {
-        justify-content: space-between;
-    }
+.site-footer p + p {
+    margin-top: 0.35rem;
+}
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
+@media (max-width: 767.98px) {
+    .session-actions {
+        width: 100%;
         margin-left: 0;
     }
-}
 
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
-    }
-
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
-
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
-
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+    .session-email {
+        max-width: 100%;
     }
 }

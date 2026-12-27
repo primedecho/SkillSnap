@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Placeholder project preview">
+  <rect width="640" height="320" fill="#e8eef4"/>
+  <rect x="48" y="40" width="544" height="240" rx="18" fill="#ffffff"/>
+  <rect x="80" y="76" width="180" height="18" rx="6" fill="#0f5c8c"/>
+  <rect x="80" y="118" width="360" height="12" rx="6" fill="#d5dee8"/>
+  <rect x="80" y="146" width="320" height="12" rx="6" fill="#d5dee8"/>
+  <rect x="80" y="174" width="280" height="12" rx="6" fill="#d5dee8"/>
+  <rect x="80" y="214" width="120" height="32" rx="8" fill="#1d6f8f"/>
+</svg>

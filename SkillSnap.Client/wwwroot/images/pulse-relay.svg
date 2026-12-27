@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Pulse Relay preview">
+  <rect width="640" height="320" fill="#e8f1fb"/>
+  <rect x="40" y="36" width="560" height="248" rx="18" fill="#ffffff"/>
+  <rect x="72" y="68" width="150" height="16" rx="6" fill="#0f5c8c"/>
+  <polyline points="80,210 140,180 190,196 250,120 310,150 370,96 430,130 500,84 560,110" fill="none" stroke="#0f6b3c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="72" y="236" width="90" height="20" rx="6" fill="#d6e6f7"/>
+  <rect x="176" y="236" width="90" height="20" rx="6" fill="#d6e6f7"/>
+  <rect x="280" y="236" width="90" height="20" rx="6" fill="#d6e6f7"/>
+</svg>

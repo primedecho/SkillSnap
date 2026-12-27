@@ -86,7 +86,7 @@ public class DevAdminController : ControllerBase
             {
                 Name = displayName,
                 Bio = "SkillSnap administrator portfolio.",
-                ProfileImageUrl = "https://localhost:7211/icon-192.png"
+                ProfileImageUrl = "https://localhost:7211/images/avatar-placeholder.svg"
             };
             _context.PortfolioUsers.Add(profile);
             await _context.SaveChangesAsync(cancellationToken);

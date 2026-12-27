@@ -6,7 +6,7 @@ Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/
 
 ## Current status
 
-The solution builds. The API exposes profiles, projects, and skills, including GET, PUT, and DELETE by id. Public reads stay anonymous and can be served from a short-duration memory cache of response DTOs. Creating or changing portfolio content requires a JWT, and ownership comes from the authenticated account. Writes invalidate the public cache. The Blazor client can register, log in, restore a short-lived session, and add, edit, or delete the signed-in user's projects and skills. Shared client state reuses loaded portfolio data across components and clears private editing state on logout or account change. The API still authorizes every write. CORS allows the Blazor client development origins.
+The solution builds. The API exposes profiles, projects, and skills, including GET, PUT, and DELETE by id. Public reads stay anonymous and can be served from a short-duration memory cache of response DTOs. Creating or changing portfolio content requires a JWT, and ownership comes from the authenticated account. Writes invalidate the public cache. The Blazor client can register, log in, restore a short-lived session, and add, edit, or delete the signed-in user's projects and skills. Shared client state reuses loaded portfolio data across components and clears private editing state on logout or account change. The interface uses a consistent responsive layout for the public portfolio, account pages, and management dashboard. The API still authorizes every write. CORS allows the Blazor client development origins.
 
 ## Technologies
 

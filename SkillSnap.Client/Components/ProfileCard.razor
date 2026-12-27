@@ -3,7 +3,7 @@
 
 @if (isLoading)
 {
-    <p class="status-message">Loading profile...</p>
+    <LoadingIndicator Message="Loading profile..." />
 }
 else if (!string.IsNullOrWhiteSpace(errorMessage))
 {
@@ -11,15 +11,17 @@ else if (!string.IsNullOrWhiteSpace(errorMessage))
 }
 else if (profile is null)
 {
-    <p class="status-message">No profile is available.</p>
+    <EmptyState Title="No profile available" Message="This portfolio does not have a public profile yet." />
 }
 else
 {
     <article class="profile-card">
-        <img class="profile-image"
-             src="@profile.ProfileImageUrl"
-             alt="@($"Profile photo of {profile.Name}")" />
+        <PortfolioImage CssClass="profile-image"
+                        Src="@profile.ProfileImageUrl"
+                        Fallback="@PortfolioImages.ProfileFallback"
+                        Alt="@($"Profile photo of {profile.Name}")" />
         <div class="profile-copy">
+            <p class="eyebrow">Profile</p>
             <h2>@profile.Name</h2>
             <p>@profile.Bio</p>
         </div>

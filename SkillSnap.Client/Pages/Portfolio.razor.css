@@ -1,26 +1,12 @@
-.portfolio-page {
+.page-cta {
     display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-    max-width: 72rem;
-}
-
-.portfolio-header h1 {
-    margin: 0.15rem 0 0.5rem;
-    color: #102a43;
-}
-
-.portfolio-header p {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
     margin: 0;
-    color: #486581;
-    max-width: 40rem;
+    color: #3e5166;
 }
 
-.eyebrow {
-    margin: 0;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #1b6ec2;
+.page-cta .btn {
+    text-decoration: none;
 }

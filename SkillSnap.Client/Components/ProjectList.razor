@@ -8,7 +8,7 @@
 
     @if (isLoading)
     {
-        <p class="status-message">Loading projects...</p>
+        <LoadingIndicator Message="Loading projects..." />
     }
     else if (!string.IsNullOrWhiteSpace(loadError))
     {
@@ -16,7 +16,8 @@
     }
     else if (projects.Count == 0)
     {
-        <p class="status-message">No projects to display yet.</p>
+        <EmptyState Title="No projects yet"
+                    Message="@(AllowEditing ? "Add a project to show it on this portfolio." : "This portfolio does not have public projects yet.")" />
     }
     else
     {
@@ -24,22 +25,35 @@
             @foreach (PortfolioProject project in projects)
             {
                 <article class="project-card @(IsSelected(project.Id) ? "selected" : null)">
-                    <img src="@project.ImageUrl" alt="@($"{project.Title} preview")" />
+                    <PortfolioImage CssClass="project-image"
+                                    Src="@project.ImageUrl"
+                                    Fallback="@PortfolioImages.ProjectFallback"
+                                    Alt="@($"{project.Title} preview")" />
                     <div class="project-copy">
                         <h3>@project.Title</h3>
                         <p>@project.Description</p>
                         <div class="project-actions">
-                            <button class="btn btn-secondary" type="button" @onclick="() => SelectProject(project.Id)">
+                            <button class="btn btn-secondary"
+                                    type="button"
+                                    aria-pressed="@IsSelected(project.Id)"
+                                    aria-label="@($"{(IsSelected(project.Id) ? "Selected" : "Select")} {project.Title}")"
+                                    @onclick="() => SelectProject(project.Id)">
                                 @(IsSelected(project.Id) ? "Selected" : "Select")
                             </button>
                             @if (AllowEditing && CanEditCurrentProfile)
                             {
                                 <AuthorizeView>
                                     <Authorized Context="authState">
-                                        <button class="btn btn-secondary" type="button" @onclick="() => BeginEditAsync(project.Id)">
+                                        <button class="btn btn-secondary"
+                                                type="button"
+                                                aria-label="@($"Edit {project.Title}")"
+                                                @onclick="() => BeginEditAsync(project.Id)">
                                             Edit
                                         </button>
-                                        <button class="btn btn-danger" type="button" @onclick="() => RequestDelete(project)">
+                                        <button class="btn btn-danger"
+                                                type="button"
+                                                aria-label="@($"Delete {project.Title}")"
+                                                @onclick="() => RequestDelete(project)">
                                             Delete
                                         </button>
                                     </Authorized>
@@ -58,14 +72,16 @@
             <Authorized Context="authState">
                 @if (projectToDelete is not null)
                 {
-                    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-project-heading">
-                        <h3 id="delete-project-heading">Delete project</h3>
-                        <p>Delete <strong>@projectToDelete.Title</strong>? This cannot be undone.</p>
-                        <div class="project-actions">
-                            <button class="btn btn-secondary" type="button" @onclick="CancelDelete" disabled="@isSaving">Cancel</button>
-                            <button class="btn btn-danger" type="button" @onclick="ConfirmDeleteAsync" disabled="@isSaving">
-                                @(isSaving ? "Deleting..." : "Delete project")
-                            </button>
+                    <div class="dialog-backdrop">
+                        <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-project-heading">
+                            <h3 id="delete-project-heading">Delete project</h3>
+                            <p>Delete <strong>@projectToDelete.Title</strong>? This cannot be undone.</p>
+                            <div class="dialog-actions">
+                                <button class="btn btn-secondary" type="button" @onclick="CancelDelete" disabled="@isSaving">Cancel</button>
+                                <button class="btn btn-danger" type="button" @onclick="ConfirmDeleteAsync" disabled="@isSaving">
+                                    @(isSaving ? "Deleting..." : "Delete project")
+                                </button>
+                            </div>
                         </div>
                     </div>
                 }
@@ -77,21 +93,21 @@
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
-                        <label>
+                        <label for="edit-project-title">
                             Title
-                            <InputText @bind-Value="editProject.Title" />
+                            <InputText id="edit-project-title" @bind-Value="editProject.Title" />
                         </label>
                         <ValidationMessage For="@(() => editProject.Title)" />
 
-                        <label>
+                        <label for="edit-project-description">
                             Description
-                            <InputTextArea @bind-Value="editProject.Description" />
+                            <InputTextArea id="edit-project-description" @bind-Value="editProject.Description" />
                         </label>
                         <ValidationMessage For="@(() => editProject.Description)" />
 
-                        <label>
+                        <label for="edit-project-image">
                             Image URL
-                            <InputText @bind-Value="editProject.ImageUrl" />
+                            <InputText id="edit-project-image" @bind-Value="editProject.ImageUrl" />
                         </label>
                         <ValidationMessage For="@(() => editProject.ImageUrl)" />
 
@@ -109,21 +125,21 @@
                     <DataAnnotationsValidator />
                     <ValidationSummary />
 
-                    <label>
+                    <label for="new-project-title">
                         Title
-                        <InputText @bind-Value="newProject.Title" />
+                        <InputText id="new-project-title" @bind-Value="newProject.Title" />
                     </label>
                     <ValidationMessage For="@(() => newProject.Title)" />
 
-                    <label>
+                    <label for="new-project-description">
                         Description
-                        <InputTextArea @bind-Value="newProject.Description" />
+                        <InputTextArea id="new-project-description" @bind-Value="newProject.Description" />
                     </label>
                     <ValidationMessage For="@(() => newProject.Description)" />
 
-                    <label>
+                    <label for="new-project-image">
                         Image URL
-                        <InputText @bind-Value="newProject.ImageUrl" />
+                        <InputText id="new-project-image" @bind-Value="newProject.ImageUrl" />
                     </label>
                     <ValidationMessage For="@(() => newProject.ImageUrl)" />
 

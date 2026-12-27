@@ -1,0 +1,38 @@
+<img class="@CssClass"
+     src="@currentSrc"
+     alt="@Alt"
+     @onerror="UseFallback" />
+
+@code {
+    [Parameter]
+    public string? Src { get; set; }
+
+    [Parameter]
+    public string Alt { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Fallback { get; set; } = PortfolioImages.ProjectFallback;
+
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    private string currentSrc = PortfolioImages.ProjectFallback;
+    private bool usedFallback;
+
+    protected override void OnParametersSet()
+    {
+        usedFallback = false;
+        currentSrc = PortfolioImages.Resolve(Src, Fallback);
+    }
+
+    private void UseFallback()
+    {
+        if (usedFallback)
+        {
+            return;
+        }
+
+        usedFallback = true;
+        currentSrc = Fallback;
+    }
+}

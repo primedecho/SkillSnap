@@ -13,19 +13,23 @@
         <DataAnnotationsValidator />
         <ValidationSummary />
 
-        <label>
+        <label for="login-email">
             Email
-            <InputText @bind-Value="login.Email" autocomplete="username" />
+            <InputText id="login-email" @bind-Value="login.Email" autocomplete="username" />
         </label>
         <ValidationMessage For="@(() => login.Email)" />
 
-        <label>
+        <label for="login-password">
             Password
-            <InputText type="password" @bind-Value="login.Password" autocomplete="current-password" />
+            <InputText id="login-password" type="password" @bind-Value="login.Password" autocomplete="current-password" />
         </label>
         <ValidationMessage For="@(() => login.Password)" />
 
-        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        @if (isSubmitting)
+        {
+            <LoadingIndicator Message="Signing in..." />
+        }
+        else if (!string.IsNullOrWhiteSpace(errorMessage))
         {
             <p class="status-message error" role="alert">@errorMessage</p>
         }

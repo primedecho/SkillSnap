@@ -8,7 +8,7 @@
 
     @if (isLoading)
     {
-        <p class="status-message">Loading skills...</p>
+        <LoadingIndicator Message="Loading skills..." />
     }
     else if (!string.IsNullOrWhiteSpace(loadError))
     {
@@ -16,7 +16,8 @@
     }
     else if (skills.Count == 0)
     {
-        <p class="status-message">No skills to display yet.</p>
+        <EmptyState Title="No skills yet"
+                    Message="@(AllowEditing ? "Add a skill to show it on this portfolio." : "This portfolio does not have public skills yet.")" />
     }
     else
     {
@@ -31,8 +32,8 @@
                         <AuthorizeView>
                             <Authorized Context="authState">
                                 <span class="skill-actions">
-                                    <button class="btn btn-link" type="button" @onclick="() => BeginEditAsync(skill.Id)">Edit</button>
-                                    <button class="btn btn-link" type="button" @onclick="() => RequestDelete(skill)">Delete</button>
+                                    <button class="btn btn-link" type="button" aria-label="@($"Edit {skill.Name}")" @onclick="() => BeginEditAsync(skill.Id)">Edit</button>
+                                    <button class="btn btn-link" type="button" aria-label="@($"Delete {skill.Name}")" @onclick="() => RequestDelete(skill)">Delete</button>
                                 </span>
                             </Authorized>
                         </AuthorizeView>
@@ -48,14 +49,16 @@
             <Authorized Context="authState">
                 @if (skillToDelete is not null)
                 {
-                    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-skill-heading">
-                        <h3 id="delete-skill-heading">Delete skill</h3>
-                        <p>Delete <strong>@skillToDelete.Name</strong>? This cannot be undone.</p>
-                        <div class="skill-actions">
-                            <button class="btn btn-secondary" type="button" @onclick="CancelDelete" disabled="@isSaving">Cancel</button>
-                            <button class="btn btn-danger" type="button" @onclick="ConfirmDeleteAsync" disabled="@isSaving">
-                                @(isSaving ? "Deleting..." : "Delete skill")
-                            </button>
+                    <div class="dialog-backdrop">
+                        <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-skill-heading">
+                            <h3 id="delete-skill-heading">Delete skill</h3>
+                            <p>Delete <strong>@skillToDelete.Name</strong>? This cannot be undone.</p>
+                            <div class="dialog-actions">
+                                <button class="btn btn-secondary" type="button" @onclick="CancelDelete" disabled="@isSaving">Cancel</button>
+                                <button class="btn btn-danger" type="button" @onclick="ConfirmDeleteAsync" disabled="@isSaving">
+                                    @(isSaving ? "Deleting..." : "Delete skill")
+                                </button>
+                            </div>
                         </div>
                     </div>
                 }
@@ -67,15 +70,15 @@
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
-                        <label>
+                        <label for="edit-skill-name">
                             Name
-                            <InputText @bind-Value="editSkill.Name" />
+                            <InputText id="edit-skill-name" @bind-Value="editSkill.Name" />
                         </label>
                         <ValidationMessage For="@(() => editSkill.Name)" />
 
-                        <label>
+                        <label for="edit-skill-level">
                             Level
-                            <InputSelect @bind-Value="editSkill.Level">
+                            <InputSelect id="edit-skill-level" @bind-Value="editSkill.Level">
                                 <option value="">Select a level</option>
                                 <option value="Beginner">Beginner</option>
                                 <option value="Intermediate">Intermediate</option>
@@ -99,15 +102,15 @@
                     <DataAnnotationsValidator />
                     <ValidationSummary />
 
-                    <label>
+                    <label for="new-skill-name">
                         Name
-                        <InputText @bind-Value="newSkill.Name" />
+                        <InputText id="new-skill-name" @bind-Value="newSkill.Name" />
                     </label>
                     <ValidationMessage For="@(() => newSkill.Name)" />
 
-                    <label>
+                    <label for="new-skill-level">
                         Level
-                        <InputSelect @bind-Value="newSkill.Level">
+                        <InputSelect id="new-skill-level" @bind-Value="newSkill.Level">
                             <option value="">Select a level</option>
                             <option value="Beginner">Beginner</option>
                             <option value="Intermediate">Intermediate</option>

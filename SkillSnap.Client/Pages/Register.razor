@@ -13,31 +13,35 @@
         <DataAnnotationsValidator />
         <ValidationSummary />
 
-        <label>
+        <label for="register-name">
             Display name
-            <InputText @bind-Value="register.DisplayName" autocomplete="nickname" />
+            <InputText id="register-name" @bind-Value="register.DisplayName" autocomplete="nickname" />
         </label>
         <ValidationMessage For="@(() => register.DisplayName)" />
 
-        <label>
+        <label for="register-email">
             Email
-            <InputText @bind-Value="register.Email" autocomplete="username" />
+            <InputText id="register-email" @bind-Value="register.Email" autocomplete="username" />
         </label>
         <ValidationMessage For="@(() => register.Email)" />
 
-        <label>
+        <label for="register-password">
             Password
-            <InputText type="password" @bind-Value="register.Password" autocomplete="new-password" />
+            <InputText id="register-password" type="password" @bind-Value="register.Password" autocomplete="new-password" />
         </label>
         <ValidationMessage For="@(() => register.Password)" />
 
-        <label>
+        <label for="register-confirm">
             Confirm password
-            <InputText type="password" @bind-Value="register.ConfirmPassword" autocomplete="new-password" />
+            <InputText id="register-confirm" type="password" @bind-Value="register.ConfirmPassword" autocomplete="new-password" />
         </label>
         <ValidationMessage For="@(() => register.ConfirmPassword)" />
 
-        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        @if (isSubmitting)
+        {
+            <LoadingIndicator Message="Creating account..." />
+        }
+        else if (!string.IsNullOrWhiteSpace(errorMessage))
         {
             <p class="status-message error" role="alert">@errorMessage</p>
         }

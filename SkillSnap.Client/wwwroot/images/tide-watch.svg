@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Tide Watch preview">
+  <rect width="640" height="320" fill="#e6f2f6"/>
+  <rect x="48" y="40" width="544" height="240" rx="18" fill="#ffffff"/>
+  <rect x="80" y="76" width="160" height="16" rx="6" fill="#0f5c8c"/>
+  <rect x="80" y="118" width="28" height="28" rx="6" fill="#0f6b3c"/>
+  <rect x="124" y="124" width="280" height="16" rx="6" fill="#d5dee8"/>
+  <rect x="80" y="162" width="28" height="28" rx="6" fill="#0f6b3c"/>
+  <rect x="124" y="168" width="240" height="16" rx="6" fill="#d5dee8"/>
+  <rect x="80" y="206" width="28" height="28" rx="6" fill="#c5d0db"/>
+  <rect x="124" y="212" width="200" height="16" rx="6" fill="#d5dee8"/>
+</svg>

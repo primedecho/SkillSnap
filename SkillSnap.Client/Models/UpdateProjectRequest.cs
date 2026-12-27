@@ -16,5 +16,6 @@ public sealed class UpdateProjectRequest
     [Required]
     [StringLength(500)]
     [SafeHttpUrl]
+    [Display(Name = "Image URL")]
     public string ImageUrl { get; set; } = string.Empty;
 }

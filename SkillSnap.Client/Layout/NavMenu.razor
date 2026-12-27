@@ -1,55 +1,37 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">SkillSnap</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-    </div>
-</div>
+﻿<nav class="site-nav" aria-label="Primary">
+    <button class="nav-toggle"
+            type="button"
+            aria-expanded="@(!collapseNavMenu)"
+            aria-controls="primary-nav"
+            @onclick="ToggleNavMenu">
+        Menu
+    </button>
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="portfolio">
-                <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Portfolio
-            </NavLink>
-        </div>
+    <div id="primary-nav" class="nav-links @(collapseNavMenu ? "collapsed" : null)">
+        <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseMenu">Home</NavLink>
+        <NavLink class="nav-link" href="portfolio" @onclick="CloseMenu">Portfolio</NavLink>
         <AuthorizeView>
             <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="manage">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Manage
-                    </NavLink>
-                </div>
+                <NavLink class="nav-link" href="manage" @onclick="CloseMenu">Manage</NavLink>
             </Authorized>
             <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="register">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Register
-                    </NavLink>
-                </div>
+                <NavLink class="nav-link" href="login" @onclick="CloseMenu">Login</NavLink>
+                <NavLink class="nav-link" href="register" @onclick="CloseMenu">Register</NavLink>
             </NotAuthorized>
         </AuthorizeView>
-    </nav>
-</div>
+    </div>
+</nav>
 
 @code {
     private bool collapseNavMenu = true;
 
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
-
     private void ToggleNavMenu()
     {
         collapseNavMenu = !collapseNavMenu;
+    }
+
+    private void CloseMenu()
+    {
+        collapseNavMenu = true;
     }
 }

@@ -2,22 +2,37 @@
 
 <PageTitle>SkillSnap</PageTitle>
 
-<section class="home-page">
-    <p class="eyebrow">SkillSnap</p>
-    <h1>Full-stack portfolio</h1>
-    <p>
-        The portfolio page loads public profile, skill, and project data from the SkillSnap API.
-        Register or log in to manage your own portfolio.
-    </p>
+<section class="home-page page-shell">
+    <header class="page-header">
+        <p class="eyebrow">Developer portfolios</p>
+        <h1>Publish a clear public portfolio</h1>
+        <p>
+            SkillSnap shows a public profile, skills, and projects from the API.
+            Sign in to manage your own portfolio. The API authorizes every change.
+        </p>
+    </header>
+
     <div class="home-actions">
         <NavLink class="btn btn-primary" href="portfolio">View portfolio</NavLink>
         <AuthorizeView>
             <Authorized>
-                <NavLink class="btn btn-outline-primary" href="manage">Manage portfolio</NavLink>
+                <NavLink class="btn btn-secondary" href="manage">Open dashboard</NavLink>
             </Authorized>
             <NotAuthorized>
-                <NavLink class="btn btn-outline-primary" href="login">Login</NavLink>
+                <NavLink class="btn btn-secondary" href="login">Login</NavLink>
+                <NavLink class="btn btn-secondary" href="register">Register</NavLink>
             </NotAuthorized>
         </AuthorizeView>
+    </div>
+
+    <div class="home-grid">
+        <article class="home-card">
+            <h2>Public portfolio</h2>
+            <p>Browse the featured profile, skill tags, and project cards without signing in.</p>
+        </article>
+        <article class="home-card">
+            <h2>Management dashboard</h2>
+            <p>After login, update your biography, add projects and skills, and confirm deletes before they are sent to the API.</p>
+        </article>
     </div>
 </section>

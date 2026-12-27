@@ -60,7 +60,7 @@ public class AuthController : ControllerBase
         {
             Name = displayName,
             Bio = "SkillSnap portfolio owner.",
-            ProfileImageUrl = "https://localhost:7211/icon-192.png"
+            ProfileImageUrl = "https://localhost:7211/images/avatar-placeholder.svg"
         };
 
         _context.PortfolioUsers.Add(profile);

@@ -9,16 +9,16 @@
 
 <PageTitle>Manage portfolio</PageTitle>
 
-<section class="portfolio-page">
-    <header class="portfolio-header">
-        <p class="eyebrow">Portfolio management</p>
+<section class="portfolio-page page-shell">
+    <header class="page-header">
+        <p class="eyebrow">Management dashboard</p>
         <h1>Manage portfolio</h1>
-        <p>Add, edit, and delete your projects and skills, and update your biography and image. Hidden buttons are not a security control; the API authorizes every change.</p>
+        <p>Update your biography and image, then add, edit, or delete projects and skills. Hidden buttons are not a security control; the API authorizes every change.</p>
     </header>
 
     @if (isLoading)
     {
-        <p class="status-message">Loading your portfolio...</p>
+        <LoadingIndicator Message="Loading your portfolio..." />
     }
     else if (!string.IsNullOrWhiteSpace(loadError))
     {
@@ -26,44 +26,50 @@
     }
     else if (profile is not null && profileId is int id)
     {
-        <ProfileCard ProfileId="@id" />
+        <div class="manage-grid">
+            <ProfileCard ProfileId="@id" />
 
-        <EditForm Model="profileForm" OnValidSubmit="SaveProfileAsync" class="add-form">
-            <h2>Edit profile</h2>
-            <DataAnnotationsValidator />
-            <ValidationSummary />
+            <EditForm Model="profileForm" OnValidSubmit="SaveProfileAsync" class="add-form">
+                <h2>Edit profile</h2>
+                <DataAnnotationsValidator />
+                <ValidationSummary />
 
-            <label>
-                Name
-                <InputText @bind-Value="profileForm.Name" @bind-Value:after="RememberProfileDraft" />
-            </label>
-            <ValidationMessage For="@(() => profileForm.Name)" />
+                <label for="profile-name">
+                    Name
+                    <InputText id="profile-name" @bind-Value="profileForm.Name" @bind-Value:after="RememberProfileDraft" />
+                </label>
+                <ValidationMessage For="@(() => profileForm.Name)" />
 
-            <label>
-                Bio
-                <InputTextArea @bind-Value="profileForm.Bio" @bind-Value:after="RememberProfileDraft" />
-            </label>
-            <ValidationMessage For="@(() => profileForm.Bio)" />
+                <label for="profile-bio">
+                    Bio
+                    <InputTextArea id="profile-bio" @bind-Value="profileForm.Bio" @bind-Value:after="RememberProfileDraft" />
+                </label>
+                <ValidationMessage For="@(() => profileForm.Bio)" />
 
-            <label>
-                Profile image URL
-                <InputText @bind-Value="profileForm.ProfileImageUrl" @bind-Value:after="RememberProfileDraft" />
-            </label>
-            <ValidationMessage For="@(() => profileForm.ProfileImageUrl)" />
+                <label for="profile-image">
+                    Profile image URL
+                    <InputText id="profile-image" @bind-Value="profileForm.ProfileImageUrl" @bind-Value:after="RememberProfileDraft" />
+                </label>
+                <ValidationMessage For="@(() => profileForm.ProfileImageUrl)" />
 
-            @if (!string.IsNullOrWhiteSpace(formError))
-            {
-                <p class="status-message error" role="alert">@formError</p>
-            }
-            else if (!string.IsNullOrWhiteSpace(formSuccess))
-            {
-                <p class="status-message success" role="status">@formSuccess</p>
-            }
+                @if (isSaving)
+                {
+                    <LoadingIndicator Message="Saving profile..." />
+                }
+                else if (!string.IsNullOrWhiteSpace(formError))
+                {
+                    <p class="status-message error" role="alert">@formError</p>
+                }
+                else if (!string.IsNullOrWhiteSpace(formSuccess))
+                {
+                    <p class="status-message success" role="status">@formSuccess</p>
+                }
 
-            <button class="btn btn-primary" type="submit" disabled="@isSaving">
-                @(isSaving ? "Saving..." : "Save profile")
-            </button>
-        </EditForm>
+                <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                    @(isSaving ? "Saving..." : "Save profile")
+                </button>
+            </EditForm>
+        </div>
 
         <SkillTags ProfileId="@id" AllowEditing="true" />
         <ProjectList ProfileId="@id" AllowEditing="true" />

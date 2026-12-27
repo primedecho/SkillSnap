@@ -3,30 +3,36 @@
 @inject NavigationManager Navigation
 @inject IConfiguration Configuration
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-    <main>
-        <div class="top-row px-4">
-            <span>API: @ApiBaseUrl</span>
-            <AuthorizeView>
-                <Authorized>
-                    <span class="session-email">@context.User.Identity?.Name</span>
-                    <button class="btn btn-link" type="button" @onclick="LogoutAsync">Logout</button>
-                </Authorized>
-                <NotAuthorized>
-                    <a href="login">Login</a>
-                    <a href="register">Register</a>
-                </NotAuthorized>
-            </AuthorizeView>
+<div class="app-shell">
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="brand" href="">SkillSnap</a>
+            <NavMenu />
+            <div class="session-actions">
+                <AuthorizeView>
+                    <Authorized>
+                        <span class="session-email">@context.User.Identity?.Name</span>
+                        <button class="btn btn-secondary" type="button" @onclick="LogoutAsync">Logout</button>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a class="btn btn-secondary" href="login">Login</a>
+                        <a class="btn btn-primary" href="register">Register</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
         </div>
+    </header>
 
-        <article class="content px-4">
-            @Body
-        </article>
+    <main id="main-content" class="site-main">
+        @Body
     </main>
+
+    <footer class="site-footer">
+        <p>SkillSnap demonstration portfolio. Public pages are read-only. Signed-in changes are authorized by the API.</p>
+        <p>API: @ApiBaseUrl</p>
+    </footer>
 </div>
 
 @code {

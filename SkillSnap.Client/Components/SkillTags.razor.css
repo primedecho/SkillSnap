@@ -1,29 +1,11 @@
 .skill-tags h2,
 .add-form h3 {
     margin: 0 0 1rem;
-    color: #102a43;
+    color: #12263a;
 }
 
 .skill-tags h2 {
     font-size: 1.35rem;
-}
-
-.status-message {
-    margin: 0 0 1rem;
-    padding: 0.85rem 1rem;
-    border-radius: 12px;
-    background: #ffffff;
-    color: #486581;
-}
-
-.status-message.error {
-    background: #fff1f0;
-    color: #9b1c1c;
-}
-
-.status-message.success {
-    background: #e5f6ee;
-    color: #0f6b3c;
 }
 
 .tag-list {
@@ -37,9 +19,10 @@
 
 .skill-tag {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 0.45rem;
-    padding: 0.45rem 0.85rem;
+    padding: 0.5rem 0.9rem;
     border-radius: 999px;
     font-size: 0.92rem;
 }
@@ -50,7 +33,6 @@
 
 .skill-level {
     font-size: 0.8rem;
-    opacity: 0.9;
 }
 
 .skill-actions {
@@ -62,31 +44,13 @@
 
 .skill-actions .btn-link {
     padding: 0;
+    min-height: auto;
     font-size: 0.8rem;
-}
-
-.confirm-dialog {
-    margin: 0 0 1rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid #f0b4b4;
-    border-radius: 16px;
-    background: #fff7f7;
-    max-width: 28rem;
-}
-
-.confirm-dialog h3 {
-    margin: 0 0 0.5rem;
-    color: #9b1c1c;
-}
-
-.confirm-dialog p {
-    margin: 0 0 0.75rem;
-    color: #486581;
 }
 
 .level-beginner {
     background: #fff4e5;
-    color: #8a4b08;
+    color: #7a3e06;
 }
 
 .level-intermediate {
@@ -110,33 +74,5 @@
 }
 
 .add-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    max-width: 24rem;
-    padding: 1.1rem;
-    border: 1px solid #d9e2ec;
-    border-radius: 16px;
-    background: #ffffff;
-}
-
-.add-form label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    font-weight: 600;
-    color: #243b53;
-}
-
-.add-form ::deep input,
-.add-form ::deep select {
-    padding: 0.55rem 0.7rem;
-    border: 1px solid #bcccdc;
-    border-radius: 8px;
-    font: inherit;
-}
-
-.add-form .btn {
-    align-self: flex-start;
-    margin-top: 0.4rem;
+    margin-top: 1rem;
 }
