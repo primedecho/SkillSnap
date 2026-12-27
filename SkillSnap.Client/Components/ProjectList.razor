@@ -31,47 +31,57 @@
         </div>
     }
 
-    <EditForm Model="newProject" OnValidSubmit="AddProjectAsync" class="add-form">
-        <h3>Add a project</h3>
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+    @if (AllowEditing)
+    {
+        <AuthorizeView>
+            <Authorized Context="authState">
+                <EditForm Model="newProject" OnValidSubmit="AddProjectAsync" class="add-form">
+                    <h3>Add a project</h3>
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
 
-        <label>
-            Title
-            <InputText @bind-Value="newProject.Title" />
-        </label>
-        <ValidationMessage For="@(() => newProject.Title)" />
+                    <label>
+                        Title
+                        <InputText @bind-Value="newProject.Title" />
+                    </label>
+                    <ValidationMessage For="@(() => newProject.Title)" />
 
-        <label>
-            Description
-            <InputTextArea @bind-Value="newProject.Description" />
-        </label>
-        <ValidationMessage For="@(() => newProject.Description)" />
+                    <label>
+                        Description
+                        <InputTextArea @bind-Value="newProject.Description" />
+                    </label>
+                    <ValidationMessage For="@(() => newProject.Description)" />
 
-        <label>
-            Image URL
-            <InputText @bind-Value="newProject.ImageUrl" />
-        </label>
-        <ValidationMessage For="@(() => newProject.ImageUrl)" />
+                    <label>
+                        Image URL
+                        <InputText @bind-Value="newProject.ImageUrl" />
+                    </label>
+                    <ValidationMessage For="@(() => newProject.ImageUrl)" />
 
-        @if (!string.IsNullOrWhiteSpace(formError))
-        {
-            <p class="status-message error" role="alert">@formError</p>
-        }
-        else if (!string.IsNullOrWhiteSpace(formSuccess))
-        {
-            <p class="status-message success" role="status">@formSuccess</p>
-        }
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <p class="status-message error" role="alert">@formError</p>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(formSuccess))
+                    {
+                        <p class="status-message success" role="status">@formSuccess</p>
+                    }
 
-        <button class="btn btn-primary" type="submit" disabled="@isSaving">
-            @(isSaving ? "Saving..." : "Add project")
-        </button>
-    </EditForm>
+                    <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                        @(isSaving ? "Saving..." : "Add project")
+                    </button>
+                </EditForm>
+            </Authorized>
+        </AuthorizeView>
+    }
 </section>
 
 @code {
     [Parameter]
     public int ProfileId { get; set; } = 1;
+
+    [Parameter]
+    public bool AllowEditing { get; set; }
 
     private readonly List<PortfolioProject> projects = [];
     private CreateProjectRequest newProject = new();

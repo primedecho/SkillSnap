@@ -28,47 +28,57 @@
         </ul>
     }
 
-    <EditForm Model="newSkill" OnValidSubmit="AddSkillAsync" class="add-form">
-        <h3>Add a skill</h3>
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+    @if (AllowEditing)
+    {
+        <AuthorizeView>
+            <Authorized Context="authState">
+                <EditForm Model="newSkill" OnValidSubmit="AddSkillAsync" class="add-form">
+                    <h3>Add a skill</h3>
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
 
-        <label>
-            Name
-            <InputText @bind-Value="newSkill.Name" />
-        </label>
-        <ValidationMessage For="@(() => newSkill.Name)" />
+                    <label>
+                        Name
+                        <InputText @bind-Value="newSkill.Name" />
+                    </label>
+                    <ValidationMessage For="@(() => newSkill.Name)" />
 
-        <label>
-            Level
-            <InputSelect @bind-Value="newSkill.Level">
-                <option value="">Select a level</option>
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-                <option value="Expert">Expert</option>
-            </InputSelect>
-        </label>
-        <ValidationMessage For="@(() => newSkill.Level)" />
+                    <label>
+                        Level
+                        <InputSelect @bind-Value="newSkill.Level">
+                            <option value="">Select a level</option>
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                            <option value="Expert">Expert</option>
+                        </InputSelect>
+                    </label>
+                    <ValidationMessage For="@(() => newSkill.Level)" />
 
-        @if (!string.IsNullOrWhiteSpace(formError))
-        {
-            <p class="status-message error" role="alert">@formError</p>
-        }
-        else if (!string.IsNullOrWhiteSpace(formSuccess))
-        {
-            <p class="status-message success" role="status">@formSuccess</p>
-        }
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <p class="status-message error" role="alert">@formError</p>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(formSuccess))
+                    {
+                        <p class="status-message success" role="status">@formSuccess</p>
+                    }
 
-        <button class="btn btn-primary" type="submit" disabled="@isSaving">
-            @(isSaving ? "Saving..." : "Add skill")
-        </button>
-    </EditForm>
+                    <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                        @(isSaving ? "Saving..." : "Add skill")
+                    </button>
+                </EditForm>
+            </Authorized>
+        </AuthorizeView>
+    }
 </section>
 
 @code {
     [Parameter]
     public int ProfileId { get; set; } = 1;
+
+    [Parameter]
+    public bool AllowEditing { get; set; }
 
     private readonly List<PortfolioSkill> skills = [];
     private CreateSkillRequest newSkill = new();

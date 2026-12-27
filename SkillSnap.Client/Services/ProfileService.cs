@@ -15,4 +15,12 @@ public sealed class ProfileService
     {
         return _apiClient.GetAsync<PortfolioProfile>($"api/profiles/{id}", cancellationToken);
     }
+
+    public Task<ApiResult<PortfolioProfile>> UpdateProfileAsync(
+        int id,
+        UpdateProfileRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        return _apiClient.PutAsync<UpdateProfileRequest, PortfolioProfile>($"api/profiles/{id}", request, cancellationToken);
+    }
 }

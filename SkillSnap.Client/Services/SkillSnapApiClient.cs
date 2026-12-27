@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -11,15 +12,17 @@ public sealed class SkillSnapApiClient
     };
 
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly UserSessionService _sessionService;
 
-    public SkillSnapApiClient(IHttpClientFactory httpClientFactory)
+    public SkillSnapApiClient(IHttpClientFactory httpClientFactory, UserSessionService sessionService)
     {
         _httpClientFactory = httpClientFactory;
+        _sessionService = sessionService;
     }
 
     public Task<ApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default)
     {
-        return SendAsync<T>(() => CreateClient().GetAsync(path, cancellationToken), cancellationToken);
+        return SendAsync<T>(path, client => client.GetAsync(path, cancellationToken), cancellationToken);
     }
 
     public Task<ApiResult<TResponse>> PostAsync<TRequest, TResponse>(
@@ -28,28 +31,48 @@ public sealed class SkillSnapApiClient
         CancellationToken cancellationToken = default)
     {
         return SendAsync<TResponse>(
-            () => CreateClient().PostAsJsonAsync(path, body, JsonOptions, cancellationToken),
+            path,
+            client => client.PostAsJsonAsync(path, body, JsonOptions, cancellationToken),
+            cancellationToken);
+    }
+
+    public Task<ApiResult<TResponse>> PutAsync<TRequest, TResponse>(
+        string path,
+        TRequest body,
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync<TResponse>(
+            path,
+            client => client.PutAsJsonAsync(path, body, JsonOptions, cancellationToken),
             cancellationToken);
     }
 
     private HttpClient CreateClient() => _httpClientFactory.CreateClient("SkillSnapApi");
 
-    private static async Task<ApiResult<T>> SendAsync<T>(
-        Func<Task<HttpResponseMessage>> send,
+    private async Task<ApiResult<T>> SendAsync<T>(
+        string path,
+        Func<HttpClient, Task<HttpResponseMessage>> send,
         CancellationToken cancellationToken)
     {
         try
         {
-            using HttpResponseMessage response = await send();
+            using HttpResponseMessage response = await send(CreateClient());
             if (!response.IsSuccessStatusCode)
             {
-                return ApiResult<T>.Fail(await ReadErrorAsync(response, cancellationToken));
+                if (response.StatusCode == HttpStatusCode.Unauthorized && !IsCredentialEndpoint(path))
+                {
+                    await _sessionService.ClearAsync();
+                }
+
+                return ApiResult<T>.Fail(
+                    await ReadErrorAsync(response, cancellationToken),
+                    (int)response.StatusCode);
             }
 
             T? payload = await response.Content.ReadFromJsonAsync<T>(JsonOptions, cancellationToken);
             if (payload is null)
             {
-                return ApiResult<T>.Fail("The API returned an empty or invalid response.");
+                return ApiResult<T>.Fail("The API returned an empty or invalid response.", (int)response.StatusCode);
             }
 
             return ApiResult<T>.Ok(payload);
@@ -72,9 +95,17 @@ public sealed class SkillSnapApiClient
         }
     }
 
+    private static bool IsCredentialEndpoint(string path)
+    {
+        return path.Contains("api/auth/login", StringComparison.OrdinalIgnoreCase)
+            || path.Contains("api/auth/register", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static async Task<string> ReadErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
-        string fallback = $"The API request failed with status {(int)response.StatusCode}.";
+        string fallback = response.StatusCode == HttpStatusCode.Unauthorized
+            ? "Your session expired or was rejected. Sign in again."
+            : $"The API request failed with status {(int)response.StatusCode}.";
 
         try
         {

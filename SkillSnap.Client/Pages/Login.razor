@@ -1,0 +1,76 @@
+@page "/login"
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Login</PageTitle>
+
+<section class="auth-page">
+    <p class="eyebrow">Account</p>
+    <h1>Login</h1>
+    <p>Sign in to manage your SkillSnap portfolio. The API still authorizes every write.</p>
+
+    <EditForm Model="login" OnValidSubmit="LoginAsync" class="auth-form">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <label>
+            Email
+            <InputText @bind-Value="login.Email" autocomplete="username" />
+        </label>
+        <ValidationMessage For="@(() => login.Email)" />
+
+        <label>
+            Password
+            <InputText type="password" @bind-Value="login.Password" autocomplete="current-password" />
+        </label>
+        <ValidationMessage For="@(() => login.Password)" />
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <p class="status-message error" role="alert">@errorMessage</p>
+        }
+
+        <button class="btn btn-primary" type="submit" disabled="@isSubmitting">
+            @(isSubmitting ? "Signing in..." : "Login")
+        </button>
+    </EditForm>
+
+    <p>Need an account? <a href="register">Register</a></p>
+</section>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private readonly LoginRequest login = new();
+    private bool isSubmitting;
+    private string? errorMessage;
+
+    private async Task LoginAsync()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+
+        ApiResult<AuthResponse> result = await AuthService.LoginAsync(login);
+        login.Password = string.Empty;
+
+        if (!result.IsSuccess)
+        {
+            errorMessage = result.ErrorMessage ?? "Login failed.";
+            isSubmitting = false;
+            return;
+        }
+
+        Navigation.NavigateTo(GetReturnUrl());
+    }
+
+    private string GetReturnUrl()
+    {
+        if (string.IsNullOrWhiteSpace(ReturnUrl) || ReturnUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            return "manage";
+        }
+
+        return ReturnUrl.TrimStart('/');
+    }
+}

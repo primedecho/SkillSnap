@@ -1,0 +1,161 @@
+@page "/manage"
+@attribute [Authorize]
+@inject AuthService AuthService
+@inject ProfileService ProfileService
+@inject NavigationManager Navigation
+
+<PageTitle>Manage portfolio</PageTitle>
+
+<section class="portfolio-page">
+    <header class="portfolio-header">
+        <p class="eyebrow">Portfolio management</p>
+        <h1>Manage portfolio</h1>
+        <p>Update your profile, skills, and projects. Hidden buttons are not a security control; the API authorizes every change.</p>
+    </header>
+
+    @if (isLoading)
+    {
+        <p class="status-message">Loading your portfolio...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(loadError))
+    {
+        <p class="status-message error" role="alert">@loadError</p>
+    }
+    else if (profile is not null && profileId is int id)
+    {
+        <ProfileCard ProfileId="@id" />
+
+        <EditForm Model="profileForm" OnValidSubmit="SaveProfileAsync" class="add-form">
+            <h2>Edit profile</h2>
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <label>
+                Name
+                <InputText @bind-Value="profileForm.Name" />
+            </label>
+            <ValidationMessage For="@(() => profileForm.Name)" />
+
+            <label>
+                Bio
+                <InputTextArea @bind-Value="profileForm.Bio" />
+            </label>
+            <ValidationMessage For="@(() => profileForm.Bio)" />
+
+            <label>
+                Profile image URL
+                <InputText @bind-Value="profileForm.ProfileImageUrl" />
+            </label>
+            <ValidationMessage For="@(() => profileForm.ProfileImageUrl)" />
+
+            @if (!string.IsNullOrWhiteSpace(formError))
+            {
+                <p class="status-message error" role="alert">@formError</p>
+            }
+            else if (!string.IsNullOrWhiteSpace(formSuccess))
+            {
+                <p class="status-message success" role="status">@formSuccess</p>
+            }
+
+            <button class="btn btn-primary" type="submit" disabled="@isSaving">
+                @(isSaving ? "Saving..." : "Save profile")
+            </button>
+        </EditForm>
+
+        <SkillTags ProfileId="@id" AllowEditing="true" />
+        <ProjectList ProfileId="@id" AllowEditing="true" />
+    }
+</section>
+
+@code {
+    private int? profileId;
+    private PortfolioProfile? profile;
+    private UpdateProfileRequest profileForm = new();
+    private bool isLoading = true;
+    private bool isSaving;
+    private string? loadError;
+    private string? formError;
+    private string? formSuccess;
+
+    protected override async Task OnInitializedAsync()
+    {
+        UserSession? session = await AuthService.GetSessionAsync();
+        if (session?.PortfolioUserId is not int id)
+        {
+            await AuthService.LogoutAsync();
+            Navigation.NavigateTo("login");
+            return;
+        }
+
+        profileId = id;
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        if (profileId is not int id)
+        {
+            return;
+        }
+
+        isLoading = true;
+        loadError = null;
+
+        ApiResult<PortfolioProfile> result = await ProfileService.GetProfileAsync(id);
+        if (result.IsUnauthorized)
+        {
+            await AuthService.LogoutAsync();
+            Navigation.NavigateTo("login");
+            return;
+        }
+
+        if (!result.IsSuccess || result.Value is null)
+        {
+            profile = null;
+            loadError = result.ErrorMessage ?? "Your portfolio could not be loaded.";
+        }
+        else
+        {
+            profile = result.Value;
+            profileForm = new UpdateProfileRequest
+            {
+                Name = profile.Name,
+                Bio = profile.Bio,
+                ProfileImageUrl = profile.ProfileImageUrl
+            };
+        }
+
+        isLoading = false;
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        if (profileId is not int id)
+        {
+            return;
+        }
+
+        isSaving = true;
+        formError = null;
+        formSuccess = null;
+
+        ApiResult<PortfolioProfile> result = await ProfileService.UpdateProfileAsync(id, profileForm);
+        if (result.IsUnauthorized)
+        {
+            await AuthService.LogoutAsync();
+            Navigation.NavigateTo("login");
+            return;
+        }
+
+        if (!result.IsSuccess)
+        {
+            formError = result.ErrorMessage ?? "The profile could not be saved.";
+            isSaving = false;
+            return;
+        }
+
+        formSuccess = "Profile updated.";
+        await LoadProfileAsync();
+        isSaving = false;
+    }
+}

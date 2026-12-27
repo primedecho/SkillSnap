@@ -6,8 +6,18 @@
     <p class="eyebrow">SkillSnap</p>
     <h1>Full-stack portfolio</h1>
     <p>
-        The portfolio page loads profile, skill, and project data from the SkillSnap API.
-        Start the API first, then open the portfolio to view and add records.
+        The portfolio page loads public profile, skill, and project data from the SkillSnap API.
+        Register or log in to manage your own portfolio.
     </p>
-    <NavLink class="btn btn-primary" href="portfolio">View portfolio</NavLink>
+    <div class="home-actions">
+        <NavLink class="btn btn-primary" href="portfolio">View portfolio</NavLink>
+        <AuthorizeView>
+            <Authorized>
+                <NavLink class="btn btn-outline-primary" href="manage">Manage portfolio</NavLink>
+            </Authorized>
+            <NotAuthorized>
+                <NavLink class="btn btn-outline-primary" href="login">Login</NavLink>
+            </NotAuthorized>
+        </AuthorizeView>
+    </div>
 </section>

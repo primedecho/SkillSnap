@@ -1,0 +1,76 @@
+@page "/register"
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Register</PageTitle>
+
+<section class="auth-page">
+    <p class="eyebrow">Account</p>
+    <h1>Register</h1>
+    <p>Create an account to publish projects and skills on your own portfolio.</p>
+
+    <EditForm Model="register" OnValidSubmit="RegisterAsync" class="auth-form">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <label>
+            Display name
+            <InputText @bind-Value="register.DisplayName" autocomplete="nickname" />
+        </label>
+        <ValidationMessage For="@(() => register.DisplayName)" />
+
+        <label>
+            Email
+            <InputText @bind-Value="register.Email" autocomplete="username" />
+        </label>
+        <ValidationMessage For="@(() => register.Email)" />
+
+        <label>
+            Password
+            <InputText type="password" @bind-Value="register.Password" autocomplete="new-password" />
+        </label>
+        <ValidationMessage For="@(() => register.Password)" />
+
+        <label>
+            Confirm password
+            <InputText type="password" @bind-Value="register.ConfirmPassword" autocomplete="new-password" />
+        </label>
+        <ValidationMessage For="@(() => register.ConfirmPassword)" />
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <p class="status-message error" role="alert">@errorMessage</p>
+        }
+
+        <button class="btn btn-primary" type="submit" disabled="@isSubmitting">
+            @(isSubmitting ? "Creating account..." : "Register")
+        </button>
+    </EditForm>
+
+    <p>Already registered? <a href="login">Login</a></p>
+</section>
+
+@code {
+    private readonly RegisterRequest register = new();
+    private bool isSubmitting;
+    private string? errorMessage;
+
+    private async Task RegisterAsync()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+
+        ApiResult<AuthResponse> result = await AuthService.RegisterAsync(register);
+        register.Password = string.Empty;
+        register.ConfirmPassword = string.Empty;
+
+        if (!result.IsSuccess)
+        {
+            errorMessage = result.ErrorMessage ?? "Registration failed.";
+            isSubmitting = false;
+            return;
+        }
+
+        Navigation.NavigateTo("manage");
+    }
+}

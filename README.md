@@ -1,12 +1,12 @@
 # SkillSnap
 
-SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration. Activity 3 adds Identity, JWT authentication, and portfolio authorization.
+SkillSnap is a full-stack portfolio application. Activity 1 added portfolio data models and SQLite persistence. Activity 2 adds reusable Blazor components, REST endpoints, and a live client-to-API integration. Activity 3 adds Identity, JWT authentication, portfolio authorization, and Blazor login.
 
 Public repository: [https://github.com/primedecho/SkillSnap](https://github.com/primedecho/SkillSnap)
 
 ## Current status
 
-The solution builds. The API exposes profiles, projects, and skills. Public reads stay anonymous. Creating or changing portfolio content requires a JWT. The Blazor client still loads public data through `ProfileService`, `ProjectService`, and `SkillService`. Client login screens are not part of this stage, so the current add forms cannot write to the API until the client sends a bearer token. CORS allows the Blazor client development origins.
+The solution builds. The API exposes profiles, projects, and skills. Public reads stay anonymous. Creating or changing portfolio content requires a JWT. The Blazor client can register, log in, restore a short-lived session from local storage, and manage the signed-in user's portfolio. The API still authorizes every write. CORS allows the Blazor client development origins.
 
 ## Technologies
 
@@ -36,11 +36,12 @@ SkillSnap/
 │   ├── Program.cs
 │   └── appsettings*.json
 ├── SkillSnap.Client/              Standalone Blazor WebAssembly app
+│   ├── Auth/                      JWT parsing, auth state, and API bearer handler
 │   ├── Components/                ProfileCard, ProjectList, SkillTags
 │   ├── Layout/                    Responsive shell and navigation
-│   ├── Models/                    Client display and form models
-│   ├── Pages/                     Home and Portfolio
-│   ├── Services/                  Profile, project, and skill API clients
+│   ├── Models/                    Client display, form, and session models
+│   ├── Pages/                     Home, Portfolio, Login, Register, and Manage
+│   ├── Services/                  Auth, session, profile, project, and skill clients
 │   ├── Validation/                Client form validators
 │   ├── Properties/
 │   ├── wwwroot/
@@ -51,7 +52,8 @@ SkillSnap/
 │   ├── 02-Blazor-Components.md
 │   ├── 03-API-Endpoints.md
 │   ├── 04-Full-Stack-Integration.md
-│   └── 05-Authentication-and-Authorization.md
+│   ├── 05-Authentication-and-Authorization.md
+│   └── 06-Blazor-Authentication.md
 ├── benchmarks/                    Performance measurements
 ├── submission/                    Course submission artifacts
 ├── global.json
@@ -117,15 +119,18 @@ OpenAPI and Swagger UI are enabled in the Development environment. `POST /api/se
 Start the API first, then in a second terminal:
 
 ```powershell
-dotnet run --project SkillSnap.Client --launch-profile http
+dotnet run --project SkillSnap.Client --launch-profile https
 ```
 
 Local client URLs:
 
-- Home: [http://localhost:5211](http://localhost:5211)
-- Portfolio: [http://localhost:5211/portfolio](http://localhost:5211/portfolio)
+- Home: [https://localhost:7211](https://localhost:7211)
+- Portfolio: [https://localhost:7211/portfolio](https://localhost:7211/portfolio)
+- Login: [https://localhost:7211/login](https://localhost:7211/login)
+- Register: [https://localhost:7211/register](https://localhost:7211/register)
+- Manage: [https://localhost:7211/manage](https://localhost:7211/manage)
 
-The client reads the API base URL from `wwwroot/appsettings.json`. CORS on the API allows `http://localhost:5211` and `https://localhost:7211`.
+The client reads the API base URL from `wwwroot/appsettings.json`. An HTTPS client calls `https://localhost:7210`. CORS on the API allows `http://localhost:5211` and `https://localhost:7211`. Use the HTTPS profiles together so the browser is not redirected from the HTTP API to HTTPS during login.
 
 ## Tests
 
@@ -140,6 +145,7 @@ dotnet test SkillSnap.sln
 - [Activity 2: REST API Endpoints and CORS](docs/03-API-Endpoints.md)
 - [Activity 2: Full-Stack Integration](docs/04-Full-Stack-Integration.md)
 - [Activity 3: Authentication and Authorization](docs/05-Authentication-and-Authorization.md)
+- [Activity 3: Blazor Authentication](docs/06-Blazor-Authentication.md)
 
 ## Version control
 

@@ -1,0 +1,81 @@
+.portfolio-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-width: 72rem;
+}
+
+.portfolio-header h1 {
+    margin: 0.15rem 0 0.5rem;
+    color: #102a43;
+}
+
+.portfolio-header p {
+    margin: 0;
+    color: #486581;
+    max-width: 40rem;
+}
+
+.eyebrow {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1b6ec2;
+}
+
+.add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    max-width: 36rem;
+    padding: 1.1rem;
+    border: 1px solid #d9e2ec;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.add-form h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.add-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: #243b53;
+}
+
+.add-form input,
+.add-form textarea {
+    font-weight: 400;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #bcccdc;
+    border-radius: 8px;
+}
+
+.add-form textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+
+.status-message {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #486581;
+}
+
+.status-message.error {
+    background: #fff1f0;
+    color: #9b1c1c;
+}
+
+.status-message.success {
+    background: #e5f6ee;
+    color: #0f6b3c;
+}

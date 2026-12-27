@@ -1,4 +1,8 @@
 ﻿@inherits LayoutComponentBase
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
@@ -6,7 +10,17 @@
 
     <main>
         <div class="top-row px-4">
-            <span>API: http://localhost:5210</span>
+            <span>API: @ApiBaseUrl</span>
+            <AuthorizeView>
+                <Authorized>
+                    <span class="session-email">@context.User.Identity?.Name</span>
+                    <button class="btn btn-link" type="button" @onclick="LogoutAsync">Logout</button>
+                </Authorized>
+                <NotAuthorized>
+                    <a href="login">Login</a>
+                    <a href="register">Register</a>
+                </NotAuthorized>
+            </AuthorizeView>
         </div>
 
         <article class="content px-4">
@@ -14,3 +28,16 @@
         </article>
     </main>
 </div>
+
+@code {
+    private string ApiBaseUrl =>
+        Navigation.BaseUri.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            ? Configuration["ApiBaseUrlHttps"] ?? Configuration["ApiBaseUrl"] ?? string.Empty
+            : Configuration["ApiBaseUrl"] ?? string.Empty;
+
+    private async Task LogoutAsync()
+    {
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("/");
+    }
+}
